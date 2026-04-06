@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 诗词大闯关 - 24节气与传统节日</title>
+<style>
+:root {
+  --primary: #ff6b6b;
+  --secondary: #ffd93d;
+  --success: #6bcb77;
+  --info: #4d96ff;
+  --purple: #c77dff;
+  --bg: #fff8f0;
+  --card-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== ANIMATED BACKGROUND ===== */
+.bg-anim {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.floating-emoji {
+  position: absolute;
+  font-size: 2rem;
+  animation: floatUp linear infinite;
+  opacity: 0.15;
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.15; }
+  90% { opacity: 0.15; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+/* ===== HEADER ===== */
+.header {
+  position: relative; z-index: 10;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 50%, #6bcb77 100%);
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.header h1 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  color: white;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+  margin-bottom: 8px;
+}
+.header p { color: rgba(255,255,255,0.9); font-size: 1rem; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar-wrap {
+  background: rgba(255,255,255,0.3);
+  border-radius: 20px; height: 12px;
+  width: 80%; max-width: 400px;
+  margin: 10px auto 0;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 20px;
+  background: white;
+  transition: width 0.5s ease;
+}
+.progress-text { color: white; font-size: 0.85rem; margin-top: 4px; }
+
+/* ===== STATS BADGE ===== */
+.stats-row {
+  display: flex; justify-content: center; gap: 16px; margin-top: 12px; flex-wrap: wrap;
+}
+.stat-badge {
+  background: rgba(255,255,255,0.9);
+  border-radius: 20px; padding: 6px 16px;
+  font-size: 0.9rem; font-weight: 700;
+  color: #333;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* ===== NAV TABS ===== */
+.nav-tabs {
+  position: relative; z-index: 10;
+  display: flex; overflow-x: auto;
+  background: white;
+  padding: 0 16px;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  -webkit-overflow-scrolling: touch;
+}
+.nav-tab {
+  flex-shrink: 0;
+  padding: 12px 20px;
+  border: none; background: transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #666;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.nav-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  font-weight: 700;
+}
+.nav-tab:hover { color: var(--primary); }
+
+/* ===== POEM GRID ===== */
+.content-area {
+  position: relative; z-index: 10;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.category-header {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #444;
+  margin: 20px 0 12px;
+  padding-left: 12px;
+  border-left: 4px solid var(--primary);
+}
+.poem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+.poem-card {
+  background: white;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.poem-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+}
+.poem-card.completed::after {
+  content: "✅";
+  position: absolute;
+  top: 8px; right: 8px;
+  font-size: 1.4rem;
+  z-index: 2;
+}
+.poem-card-image {
+  width: 100%; height: 140px;
+  object-fit: cover;
+  display: block;
+}
+.poem-card-image-placeholder {
+  width: 100%; height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+.poem-card-body { padding: 12px; }
+.poem-card-subcategory {
+  font-size: 0.7rem;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.poem-card-title { font-size: 1.05rem; font-weight: 700; color: #333; }
+.poem-card-author { font-size: 0.8rem; color: #888; margin-top: 2px; }
+.poem-card-preview {
+  font-size: 0.78rem;
+  color: #666;
+  margin-top: 6px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: white;
+  border-radius: 24px;
+  max-width: 760px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.3);
+  position: relative;
+  animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+  from { transform: scale(0.85) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal-close {
+  position: sticky; top: 16px; float: right;
+  width: 40px; height: 40px;
+  background: rgba(0,0,0,0.1);
+  border: none; border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  margin: 16px 16px 0 0;
+  z-index: 10;
+  transition: background 0.2s;
+}
+.modal-close:hover { background: rgba(0,0,0,0.2); }
+
+.modal-image {
+  width: 100%; height: 240px;
+  object-fit: cover;
+  border-radius: 24px 24px 0 0;
+}
+.modal-image-placeholder {
+  width: 100%; height: 240px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 5rem;
+  border-radius: 24px 24px 0 0;
+}
+.modal-content { padding: 0 24px 24px; }
+.modal-category-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: white;
+  margin: 16px 0 8px;
+}
+.modal-title { font-size: 1.8rem; font-weight: 900; color: #1a1a1a; margin-bottom: 4px; }
+.modal-author { font-size: 1rem; color: #888; margin-bottom: 16px; }
+
+/* Poem text */
+.poem-text-box {
+  background: linear-gradient(135deg, #fff8f0 0%, #fff0e0 100%);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin: 16px 0;
+  border-left: 4px solid var(--secondary);
+}
+.poem-text {
+  font-size: 1.15rem;
+  line-height: 2.2;
+  color: #333;
+  white-space: pre-line;
+  font-family: "STSong", "SimSun", serif;
+  text-align: center;
+}
+
+/* Info sections */
+.info-section {
+  margin: 16px 0;
+}
+.info-section-header {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 1rem; font-weight: 700; color: #333;
+  margin-bottom: 8px;
+}
+.info-section-content {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.8;
+}
+
+/* Tab switcher */
+.info-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.info-tab-btn {
+  padding: 6px 16px;
+  border: 2px solid #ddd;
+  border-radius: 20px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #666;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.info-tab-btn.active {
+  border-color: var(--info);
+  background: var(--info);
+  color: white;
+  font-weight: 700;
+}
+
+/* ===== QUIZ SECTION ===== */
+.quiz-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 2px dashed #eee;
+}
+.quiz-header {
+  font-size: 1.2rem; font-weight: 800; color: #333;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.quiz-progress-dots {
+  display: flex; gap: 6px; margin-bottom: 16px;
+}
+.quiz-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #ddd;
+  transition: background 0.3s;
+}
+.quiz-dot.correct { background: var(--success); }
+.quiz-dot.wrong { background: var(--primary); }
+.quiz-dot.current { background: var(--info); }
+
+.quiz-question {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+.quiz-options {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.quiz-option {
+  padding: 12px 18px;
+  border: 2px solid #e0e0e0;
+  border-radius: 14px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #444;
+  text-align: left;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.quiz-option:hover:not(:disabled) {
+  border-color: var(--info);
+  background: #f0f8ff;
+  transform: translateX(4px);
+}
+.quiz-option.correct {
+  border-color: var(--success);
+  background: #e8f8eb;
+  color: #2d7a3a;
+  font-weight: 700;
+}
+.quiz-option.wrong {
+  border-color: var(--primary);
+  background: #fff0f0;
+  color: #c0392b;
+}
+.quiz-option:disabled { cursor: default; }
+
+.quiz-feedback {
+  display: none;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct-fb {
+  background: #e8f8eb; color: #2d7a3a;
+  border: 2px solid var(--success);
+}
+.quiz-feedback.wrong-fb {
+  background: #fff0f0; color: #c0392b;
+  border: 2px solid var(--primary);
+}
+
+.quiz-next-btn {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--info), var(--purple));
+  color: white; border: none;
+  border-radius: 20px;
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s;
+}
+.quiz-next-btn:hover { transform: scale(1.05); }
+.quiz-next-btn.show { display: block; }
+
+/* ===== CELEBRATION ===== */
+.celebration-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+.celebration-overlay.active { display: flex; }
+.celebration-emojis {
+  position: absolute;
+  width: 100%; height: 100%;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  font-size: 1.8rem;
+  animation: confettiFall 2s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+.celebration-text {
+  position: relative;
+  background: white;
+  border-radius: 24px;
+  padding: 30px 50px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: celebIn 0.4s ease;
+}
+@keyframes celebIn {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.celebration-text .big-emoji { font-size: 4rem; display: block; margin-bottom: 8px; }
+.celebration-text h2 { font-size: 1.6rem; color: #333; margin-bottom: 4px; }
+.celebration-text p { font-size: 1rem; color: #666; }
+
+/* ===== WRONG HINT ===== */
+.wrong-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 9998;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.wrong-overlay.active { display: flex; }
+.wrong-card {
+  background: white;
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: wobble 0.5s ease;
+}
+@keyframes wobble {
+  0% { transform: rotate(0deg); }
+  15% { transform: rotate(-5deg); }
+  30% { transform: rotate(5deg); }
+  45% { transform: rotate(-3deg); }
+  60% { transform: rotate(3deg); }
+  100% { transform: rotate(0deg); }
+}
+.wrong-card .emoji { font-size: 3.5rem; margin-bottom: 12px; }
+.wrong-card h3 { font-size: 1.3rem; color: #e74c3c; margin-bottom: 8px; }
+.wrong-card .answer-reveal {
+  background: #fff3e0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-size: 0.95rem;
+  color: #333;
+  text-align: left;
+  line-height: 1.7;
+}
+.wrong-card .answer-reveal strong { color: #e74c3c; }
+.wrong-card button {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+  color: white; border: none;
+  border-radius: 20px;
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 8px;
+}
+
+/* ===== POEM COMPLETE CARD ===== */
+.poem-complete-banner {
+  background: linear-gradient(135deg, #6bcb77, #4d96ff);
+  border-radius: 16px;
+  padding: 16px 20px;
+  text-align: center;
+  color: white;
+  margin-top: 16px;
+}
+.poem-complete-banner h3 { font-size: 1.2rem; margin-bottom: 4px; }
+.poem-complete-banner p { font-size: 0.9rem; opacity: 0.9; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .poem-grid { grid-template-columns: repeat(2, 1fr); }
+  .modal-content { padding: 0 16px 20px; }
+  .modal-image, .modal-image-placeholder { height: 180px; }
+}
+
+/* ===== SCROLL BEHAVIOR ===== */
+html { scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+/* ===== SVG ILLUSTRATIONS ===== */
+.svg-illustration {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+</style>
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-anim" id="bgAnim"></div>
+
+<!-- Header -->
+<div class="header">
+  <h1>🌸 诗词大闯关</h1>
+  <p>24节气 · 传统节日 · 80首经典古诗</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="totalProgress" style="width:0%"></div>
+  </div>
+  <div class="progress-text" id="progressText">已掌握 0 / 80 首</div>
+  <div class="stats-row">
+    <div class="stat-badge">🌟 得分: <span id="totalScore">0</span></div>
+    <div class="stat-badge">✅ 答对: <span id="correctCount">0</span></div>
+    <div class="stat-badge">🏆 完成: <span id="completedCount">0</span></div>
+  </div>
+</div>
+
+<!-- Nav Tabs -->
+<div class="nav-tabs" id="navTabs"></div>
+
+<!-- Content Area -->
+<div class="content-area" id="contentArea"></div>
+
+<!-- Poem Detail Modal -->
+<div class="modal-overlay" id="poemModal">
+  <div class="modal" id="modalInner">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Celebration Overlay -->
+<div class="celebration-overlay" id="celebrationOverlay">
+  <div class="celebration-emojis" id="celebrationEmojis"></div>
+  <div class="celebration-text">
+    <span class="big-emoji" id="celebEmoji">🎉</span>
+    <h2 id="celebTitle">太棒了！</h2>
+    <p id="celebDesc">答对了！继续加油！</p>
+  </div>
+</div>
+
+<!-- Wrong Answer Overlay -->
+<div class="wrong-overlay" id="wrongOverlay">
+  <div class="wrong-card">
+    <div class="emoji">🤔</div>
+    <h3>再想想，不要气馁！</h3>
+    <div class="answer-reveal" id="wrongAnswerText"></div>
+    <button onclick="closeWrongOverlay()">我知道了，继续加油！💪</button>
+  </div>
+</div>
+
+<script src="data_part1.js"></script>
+<script src="data_part2.js"></script>
+<script src="data_part3.js"></script>
+<script>
+// ============ DATA SETUP ============
+const ALL_POEMS = [...POEMS_PART1, ...POEMS_PART2, ...POEMS_PART3];
+
+// Assign theme colors per subcategory
+const SUBCATEGORY_COLORS = {
+  "春季·立春": "#4caf50", "春季·雨水": "#2196f3", "春季·惊蛰": "#9c27b0",
+  "春季·春分": "#3f51b5", "春季·清明": "#00bcd4", "春季·谷雨": "#e91e63",
+  "夏季·立夏": "#4caf50", "夏季·小满": "#ff9800", "夏季·芒种": "#388e3c",
+  "夏季·夏至": "#009688", "夏季·小暑": "#ff5722", "夏季·大暑": "#f44336",
+  "秋季·立秋": "#ff9800", "秋季·处暑": "#795548", "秋季·白露": "#607d8b",
+  "秋季·秋分": "#9e9e9e", "秋季·寒露": "#4caf50", "秋季·霜降": "#f44336",
+  "冬季·立冬": "#1565c0", "冬季·小雪": "#5c6bc0", "冬季·大雪": "#283593",
+  "冬季·冬至": "#880e4f", "冬季·小寒": "#1a237e", "冬季·大寒": "#0d47a1",
+  "春节": "#f44336", "元宵节": "#ff6f00", "寒食节": "#ad1457",
+  "清明节": "#00838f", "端午节": "#1b5e20", "七夕节": "#283593",
+  "中秋节": "#0d47a1", "重阳节": "#6a1b9a", "除夕": "#263238"
+};
+
+const SVG_THEMES = {
+  spring: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#87ceeb"/><stop offset="100%" style="stop-color:#e0f7fa"/></linearGradient></defs><rect width="200" height="140" fill="url(#sk)"/><ellipse cx="100" cy="110" rx="120" ry="40" fill="#a5d6a7"/><circle cx="60" cy="90" r="20" fill="#c8e6c9"/><circle cx="55" cy="82" r="16" fill="#a5d6a7"/><circle cx="68" cy="80" r="18" fill="#81c784"/><rect x="57" y="90" width="6" height="20" fill="#5d4037"/><circle cx="140" cy="85" r="22" fill="#ffcdd2"/><circle cx="135" cy="77" r="18" fill="#f48fb1"/><circle cx="148" cy="76" r="20" fill="#e91e63" opacity="0.7"/><rect x="137" y="90" width="6" height="22" fill="#5d4037"/><text x="100" y="60" text-anchor="middle" font-size="24">🌱</text></svg>`,
+  
+  willow: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#b2ebf2"/><stop offset="100%" style="stop-color:#e8f5e9"/></linearGradient></defs><rect width="200" height="140" fill="url(#wk)"/><rect x="95" y="30" width="10" height="90" fill="#795548"/><path d="M80 30 Q120 50 100 110" fill="none" stroke="#66bb6a" stroke-width="3"/><path d="M90 25 Q130 55 100 115" fill="none" stroke="#81c784" stroke-width="3"/><path d="M100 20 Q140 50 105 110" fill="none" stroke="#66bb6a" stroke-width="3"/><path d="M70 35 Q105 60 95 115" fill="none" stroke="#a5d6a7" stroke-width="3"/><ellipse cx="100" cy="125" rx="90" ry="15" fill="#a5d6a7" opacity="0.7"/><text x="20" y="80" font-size="20">🌬️</text></svg>`,
+  
+  rain: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#90caf9"/><ellipse cx="60" cy="35" rx="40" ry="25" fill="#546e7a"/><ellipse cx="100" cy="28" rx="50" ry="28" fill="#455a64"/><ellipse cx="150" cy="38" rx="45" ry="22" fill="#546e7a"/><line x1="40" y1="70" x2="35" y2="95" stroke="#64b5f6" stroke-width="2.5"/><line x1="70" y1="65" x2="65" y2="90" stroke="#64b5f6" stroke-width="2.5"/><line x1="100" y1="72" x2="95" y2="97" stroke="#64b5f6" stroke-width="2.5"/><line x1="130" y1="68" x2="125" y2="93" stroke="#64b5f6" stroke-width="2.5"/><line x1="160" y1="73" x2="155" y2="98" stroke="#64b5f6" stroke-width="2.5"/><line x1="55" y1="82" x2="50" y2="107" stroke="#42a5f5" stroke-width="2"/><line x1="85" y1="78" x2="80" y2="103" stroke="#42a5f5" stroke-width="2"/><line x1="115" y1="85" x2="110" y2="110" stroke="#42a5f5" stroke-width="2"/><line x1="145" y1="80" x2="140" y2="105" stroke="#42a5f5" stroke-width="2"/><ellipse cx="100" cy="130" rx="90" ry="12" fill="#2e7d32" opacity="0.8"/></svg>`,
+  
+  kite: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#81d4fa"/><stop offset="100%" style="stop-color:#e1f5fe"/></linearGradient></defs><rect width="200" height="140" fill="url(#kk)"/><ellipse cx="100" cy="125" rx="90" ry="15" fill="#a5d6a7"/><polygon points="130,20 160,50 130,80 100,50" fill="#f44336" stroke="#c62828" stroke-width="1"/><polygon points="130,20 100,50 130,80 160,50" fill="#ff8f00" stroke="#e65100" stroke-width="1" opacity="0.9"/><path d="M130 80 Q120 100 115 120 Q110 130 115 135" fill="none" stroke="#5d4037" stroke-width="2"/><circle cx="115" cy="135" r="4" fill="#5d4037"/><ellipse cx="60" cy="100" rx="30" ry="20" fill="#c8e6c9"/><ellipse cx="50" cy="92" rx="25" ry="18" fill="#a5d6a7"/><rect x="53" y="100" width="5" height="28" fill="#5d4037"/><text x="30" y="50" font-size="18">👦</text><text x="50" y="65" font-size="12" fill="#333">放风筝</text></svg>`,
+  
+  qingming: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#b0c4de"/><ellipse cx="100" cy="70" rx="100" ry="70" fill="#9db4c0" opacity="0.5"/><ellipse cx="50" cy="38" rx="35" ry="22" fill="#78909c"/><ellipse cx="90" cy="30" rx="45" ry="25" fill="#607d8b"/><ellipse cx="150" cy="40" rx="40" ry="20" fill="#78909c"/><line x1="30" y1="70" x2="28" y2="90" stroke="#90caf9" stroke-width="2" opacity="0.8"/><line x1="65" y1="65" x2="63" y2="85" stroke="#90caf9" stroke-width="2" opacity="0.8"/><line x1="100" y1="68" x2="98" y2="88" stroke="#90caf9" stroke-width="2" opacity="0.8"/><line x1="135" y1="65" x2="133" y2="85" stroke="#90caf9" stroke-width="2" opacity="0.8"/><line x1="170" y1="70" x2="168" y2="90" stroke="#90caf9" stroke-width="2" opacity="0.8"/><ellipse cx="100" cy="128" rx="90" ry="13" fill="#2e7d32"/><text x="80" y="120" font-size="18">🌧️</text></svg>`,
+  
+  lotus: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#b2ebf2"/><rect x="0" y="95" width="200" height="45" fill="#4fc3f7"/><ellipse cx="50" cy="95" rx="28" ry="12" fill="#66bb6a"/><ellipse cx="100" cy="90" rx="35" ry="14" fill="#81c784"/><ellipse cx="155" cy="97" rx="30" ry="11" fill="#66bb6a"/><ellipse cx="80" cy="88" rx="20" ry="8" fill="#a5d6a7"/><path d="M100 75 Q95 60 100 50 Q105 60 100 75" fill="#e91e63"/><path d="M100 75 Q88 62 85 52 Q95 58 100 75" fill="#f06292"/><path d="M100 75 Q112 62 115 52 Q105 58 100 75" fill="#f06292"/><path d="M100 75 Q82 70 78 60 Q90 65 100 75" fill="#f48fb1"/><path d="M100 75 Q118 70 122 60 Q110 65 100 75" fill="#f48fb1"/><circle cx="100" cy="72" r="6" fill="#ffd54f"/><text x="20" y="60" font-size="22">☀️</text></svg>`,
+  
+  mountain_autumn: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mak" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#1a237e"/><stop offset="100%" style="stop-color:#283593"/></linearGradient></defs><rect width="200" height="140" fill="#1a237e"/><circle cx="100" cy="30" r="25" fill="#fff9c4" opacity="0.95"/><polygon points="20,140 70,60 120,140" fill="#33691e"/><polygon points="80,140 130,55 180,140" fill="#2e7d32"/><rect x="0" y="105" width="200" height="35" fill="#1b5e20"/><line x1="0" y1="90" x2="200" y2="90" stroke="#4fc3f7" stroke-width="1" opacity="0.4"/><text x="50" y="110" font-size="16">🦌</text><text x="140" y="112" font-size="14">🌿</text><circle cx="165" cy="28" r="4" fill="white" opacity="0.7"/><circle cx="145" cy="18" r="3" fill="white" opacity="0.5"/><circle cx="40" cy="22" r="3.5" fill="white" opacity="0.6"/></svg>`,
+  
+  autumn_crane: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ack" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#bbdefb"/></linearGradient></defs><rect width="200" height="140" fill="url(#ack)"/><circle cx="100" cy="140" rx="100" ry="30" fill="#fff9c4" opacity="0.3"/><text x="75" y="85" font-size="40">🦢</text><text x="130" y="55" font-size="20">🦢</text><circle cx="35" cy="25" r="8" fill="#ff8f00" opacity="0.3"/><circle cx="55" cy="15" r="6" fill="#ff8f00" opacity="0.2"/><line x1="0" y1="100" x2="200" y2="100" stroke="#90caf9" stroke-width="1" opacity="0.5"/><ellipse cx="100" cy="120" rx="90" ry="12" fill="#e8f5e9" opacity="0.5"/></svg>`,
+  
+  maple: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mpk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff3e0"/><stop offset="100%" style="stop-color:#fff8e1"/></linearGradient></defs><rect width="200" height="140" fill="url(#mpk)"/><rect x="90" y="60" width="14" height="70" fill="#5d4037"/><circle cx="97" cy="40" r="35" fill="#f44336" opacity="0.9"/><circle cx="80" cy="30" r="25" fill="#e53935" opacity="0.8"/><circle cx="115" cy="32" r="28" fill="#ef5350" opacity="0.85"/><circle cx="70" cy="50" r="20" fill="#ff7043" opacity="0.7"/><circle cx="125" cy="48" r="22" fill="#ff5722" opacity="0.75"/><text x="20" y="130" font-size="15">🍂🍁🍂</text><text x="140" y="125" font-size="18">🍁</text><ellipse cx="100" cy="128" rx="90" ry="12" fill="#ff8f00" opacity="0.3"/></svg>`,
+  
+  snow_fishing: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#eceff1"/><rect x="0" y="95" width="200" height="45" fill="#b0bec5" opacity="0.5"/><ellipse cx="50" cy="90" rx="30" ry="10" fill="white"/><ellipse cx="130" cy="85" rx="25" ry="8" fill="white"/><ellipse cx="100" cy="95" rx="100" ry="12" fill="#90a4ae" opacity="0.4"/><rect x="70" y="75" width="50" height="15" rx="5" fill="#6d4c41"/><text x="82" y="86" font-size="14" fill="#5d4037">🛶</text><text x="88" y="72" font-size="18">🎣</text><text x="84" y="60" font-size="14">🧓</text><circle cx="30" cy="20" r="6" fill="white" opacity="0.9"/><circle cx="70" cy="12" r="5" fill="white" opacity="0.8"/><circle cx="120" cy="8" r="7" fill="white" opacity="0.9"/><circle cx="170" cy="15" r="5" fill="white" opacity="0.7"/><circle cx="50" cy="35" r="4" fill="white" opacity="0.8"/><circle cx="150" cy="30" r="6" fill="white" opacity="0.9"/></svg>`,
+  
+  snow_blossom: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#eceff1"/><rect x="90" y="40" width="12" height="90" fill="#5d4037"/><rect x="130" y="50" width="10" height="80" fill="#4e342e"/><rect x="50" y="55" width="10" height="75" fill="#5d4037"/><ellipse cx="96" cy="35" rx="45" ry="30" fill="white" opacity="0.95"/><ellipse cx="80" cy="28" rx="30" ry="20" fill="white"/><ellipse cx="115" cy="30" rx="35" ry="22" fill="white" opacity="0.9"/><ellipse cx="136" cy="42" rx="38" ry="25" fill="white" opacity="0.95"/><ellipse cx="55" cy="47" rx="32" ry="22" fill="white"/><circle cx="25" cy="15" r="5" fill="white"/><circle cx="60" cy="8" r="4" fill="white"/><circle cx="165" cy="12" r="5" fill="white"/><circle cx="185" cy="25" r="3" fill="white"/></svg>`,
+  
+  spring_festival: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#b71c1c"/><rect x="0" y="110" width="200" height="30" fill="#c62828" opacity="0.7"/><text x="15" y="45" font-size="30">🧨</text><text x="145" y="45" font-size="30">🧨</text><rect x="70" y="20" width="60" height="80" rx="5" fill="#e53935" stroke="#ff8f00" stroke-width="2"/><text x="91" y="68" font-size="28" fill="#ffd700">福</text><text x="88" y="42" fill="#ffd700" font-size="10" font-weight="bold">新年快乐</text><text x="25" y="130" font-size="16">🌟🎊🌟🎊🌟🎊🌟</text></svg>`,
+  
+  lantern_festival: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><circle cx="100" cy="25" r="18" fill="#fff9c4" opacity="0.95"/><circle cx="100" cy="25" r="14" fill="#ffd54f"/><text x="30" y="90" font-size="28">🏮</text><text x="75" y="75" font-size="32">🏮</text><text x="125" y="88" font-size="25">🏮</text><text x="155" y="70" font-size="20">🏮</text><text x="5" y="72" font-size="20">🏮</text><circle cx="30" cy="20" r="2" fill="white"/><circle cx="80" cy="10" r="2.5" fill="white"/><circle cx="150" cy="15" r="2" fill="white"/><circle cx="185" cy="8" r="1.5" fill="white"/><ellipse cx="100" cy="128" rx="90" ry="12" fill="#283593" opacity="0.5"/></svg>`,
+  
+  dragon_boat: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dbk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#1565c0"/><stop offset="100%" style="stop-color:#1976d2"/></linearGradient></defs><rect width="200" height="140" fill="url(#dbk)"/><path d="M10 90 Q100 70 190 90 L185 105 Q100 88 15 105 Z" fill="#c62828"/><path d="M10 90 Q100 75 190 90" fill="none" stroke="#ff8f00" stroke-width="3"/><text x="75" y="90" font-size="24">🐉</text><rect x="95" y="70" width="4" height="30" fill="#ff8f00"/><text x="85" y="65" font-size="12">🚩</text><text x="20" y="78" font-size="14">🌊</text><text x="150" y="80" font-size="14">🌊</text><ellipse cx="100" cy="128" rx="90" ry="12" fill="#0d47a1" opacity="0.6"/></svg>`,
+  
+  qixi: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#0d1b4b"/><circle cx="50" cy="30" r="12" fill="#fff9c4" opacity="0.9"/><circle cx="155" cy="25" r="10" fill="#fffde7" opacity="0.9"/><text x="42" y="35" font-size="18" fill="#ff8f00">★</text><text x="148" y="30" font-size="16" fill="#ffd700">★</text><path d="M10 70 Q100 50 190 70" fill="none" stroke="#9e9e9e" stroke-width="0.5" opacity="0.5"/><rect x="90" y="58" width="20" height="30" rx="3" fill="#9c27b0" opacity="0.8"/><text x="87" y="55" font-size="22">🌉</text><text x="30" y="100" font-size="20">👫</text><circle cx="40" cy="12" r="1.5" fill="white"/><circle cx="90" cy="8" r="2" fill="white"/><circle cx="140" cy="10" r="1.5" fill="white"/><circle cx="170" cy="5" r="1" fill="white"/><circle cx="185" cy="18" r="2" fill="white"/></svg>`,
+  
+  moon_poem: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#0d1b4b"/><circle cx="100" cy="50" r="38" fill="#fff9c4" opacity="0.97"/><circle cx="100" cy="50" r="34" fill="#ffd54f"/><circle cx="85" cy="38" r="8" fill="#ffe082" opacity="0.5"/><circle cx="110" cy="55" r="6" fill="#ffe082" opacity="0.4"/><circle cx="92" cy="58" r="4" fill="#ffe082" opacity="0.3"/><text x="88" y="58" font-size="20">🌕</text><circle cx="25" cy="20" r="2" fill="white"/><circle cx="60" cy="10" r="1.5" fill="white"/><circle cx="145" cy="8" r="2" fill="white"/><circle cx="180" cy="20" r="1.5" fill="white"/><circle cx="170" cy="40" r="1" fill="white"/><ellipse cx="30" cy="120" rx="25" ry="15" fill="#1a237e" opacity="0.7"/><rect x="25" y="105" width="8" height="20" fill="#0d47a1"/><text x="100" y="110" text-anchor="middle" font-size="11" fill="#90caf9">把酒问青天</text></svg>`,
+  
+  moon_watching: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#0d1b4b"/><circle cx="160" cy="35" r="28" fill="#fff9c4" opacity="0.95"/><circle cx="160" cy="35" r="24" fill="#ffd54f"/><text x="148" y="42" font-size="22">🌕</text><ellipse cx="100" cy="115" rx="90" ry="25" fill="#1a237e"/><rect x="30" y="75" width="40" height="45" rx="4" fill="#1e3a6e"/><rect x="120" y="70" width="50" height="50" rx="4" fill="#1e3a6e"/><rect x="35" y="83" width="8" height="10" rx="1" fill="#ffd54f" opacity="0.6"/><rect x="50" y="83" width="8" height="10" rx="1" fill="#ffd54f" opacity="0.4"/><rect x="127" y="80" width="8" height="10" rx="1" fill="#ffd54f" opacity="0.6"/><circle cx="35" cy="15" r="1.5" fill="white"/><circle cx="75" cy="8" r="1.5" fill="white"/><circle cx="110" cy="12" r="1" fill="white"/></svg>`,
+  
+  chrysanthemum: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ck" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff8e1"/><stop offset="100%" style="stop-color:#fffde7"/></linearGradient></defs><rect width="200" height="140" fill="url(#ck)"/><text x="55" y="90" font-size="50">🌼</text><text x="125" y="80" font-size="35">🌼</text><text x="20" y="75" font-size="28">🌼</text><text x="155" y="100" font-size="25">🌼</text><ellipse cx="100" cy="130" rx="90" ry="12" fill="#a5d6a7" opacity="0.4"/><circle cx="170" cy="30" r="20" fill="#ffd54f" opacity="0.3"/><text x="162" y="36" font-size="18">🍶</text></svg>`,
+  
+  double_nine: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dnk" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#fff3e0"/><stop offset="100%" style="stop-color:#ffe0b2"/></linearGradient></defs><rect width="200" height="140" fill="url(#dnk)"/><polygon points="100,10 120,70 180,70 130,105 150,165 100,130 50,165 70,105 20,70 80,70" fill="#ffd54f" opacity="0.4"/><text x="65" y="88" font-size="36">⛰️</text><text x="30" y="72" font-size="20">🎑</text><text x="140" y="70" font-size="20">🌸</text><text x="100" y="130" text-anchor="middle" font-size="12" fill="#bf360c">遍插茱萸少一人</text></svg>`,
+  
+  // Additional themes for new poems
+  new_year_visit: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#f44336"/><rect x="0" y="105" width="200" height="35" fill="#c62828" opacity="0.8"/><rect x="60" y="25" width="50" height="60" rx="4" fill="#fff8e1" stroke="#ffd54f" stroke-width="2"/><text x="77" y="62" text-anchor="middle" font-size="20" fill="#c62828">拜</text><text x="25" y="50" font-size="18">🎊</text><text x="140" y="45" font-size="18">🎊</text><text x="20" y="95" font-size="12" fill="#fff">名帖拜年</text><text x="120" y="95" font-size="12" fill="#fff">走亲访友</text></svg>`,
+  
+  new_year_eve: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><text x="25" y="50" font-size="30">🎆</text><text x="80" y="35" font-size="25">🧨</text><text x="140" y="50" font-size="30">🎇</text><text x="50" y="80" font-size="22">🌟</text><text x="100" y="75" font-size="22">⭐</text><text x="150" y="85" font-size="22">🌟</text><text x="40" y="115" font-size="14" fill="#ffd54f">守岁迎新</text><text x="120" y="115" font-size="14" fill="#ffd54f">欢聚守岁</text></svg>`,
+  
+  new_year_homesick: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#263238"/><circle cx="170" cy="35" r="22" fill="#fff9c4" opacity="0.9"/><rect x="70" y="70" width="50" height="55" rx="3" fill="#3e2723"/><rect x="75" y="78" width="15" height="12" rx="2" fill="#fff9c4" opacity="0.4"/><rect x="100" y="78" width="15" height="12" rx="2" fill="#fff9c4" opacity="0.4"/><rect x="85" y="100" width="20" height="25" rx="2" fill="#5d4037"/><text x="20" y="50" font-size="16" fill="#90a4ae">思乡</text><text x="130" y="50" font-size="16" fill="#90a4ae">异乡</text><ellipse cx="100" cy="135" rx="80" ry="8" fill="#37474f" opacity="0.5"/></svg>`,
+  
+  new_year_prep: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#4caf50"/><rect x="0" y="100" width="200" height="40" fill="#388e3c" opacity="0.8"/><rect x="50" y="30" width="45" height="70" rx="3" fill="#fff8e1" stroke="#f44336" stroke-width="2"/><text x="65" y="70" text-anchor="middle" font-size="16" fill="#c62828">春联</text><rect x="110" y="45" width="35" height="45" rx="4" fill="#5d4037"/><ellipse cx="127" cy="38" rx="12" ry="8" fill="#8d6e63"/><text x="115" y="55" font-size="14" fill="#ffd54f">屠</text><text x="15" y="50" font-size="14">🍶</text><text x="165" y="50" font-size="14">🖌️</text></svg>`,
+  
+  welcome_spring: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wsk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#81d4fa"/><stop offset="100%" style="stop-color:#c8e6c9"/></linearGradient></defs><rect width="200" height="140" fill="url(#wsk)"/><circle cx="170" cy="30" r="20" fill="#ffd54f" opacity="0.9"/><ellipse cx="50" cy="100" rx="40" ry="25" fill="#a5d6a7"/><ellipse cx="100" cy="95" rx="45" ry="28" fill="#81c784"/><ellipse cx="155" cy="102" rx="35" ry="22" fill="#66bb6a"/><text x="85" y="108" font-size="18">🌸</text><text x="145" y="95" font-size="16">🌷</text><text x="30" y="130" font-size="14" fill="#2e7d32">迎春</text></svg>`,
+  
+  lantern_show: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><text x="20" y="75" font-size="30">🏮</text><text x="65" y="60" font-size="35">🏮</text><text x="115" y="70" font-size="28">🏮</text><text x="160" y="55" font-size="25">🏮</text><text x="40" y="100" font-size="18">🏮</text><text x="140" y="100" font-size="20">🏮</text><circle cx="100" cy="20" r="15" fill="#fff9c4" opacity="0.9"/><text x="85" y="130" font-size="12" fill="#ffd54f">观灯赏月</text></svg>`,
+  
+  yuanxiao_night: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#311b92"/><circle cx="100" cy="30" r="25" fill="#fff9c4" opacity="0.95"/><text x="88" y="37" font-size="20">🌕</text><text x="30" y="90" font-size="28">🏮</text><text x="85" y="75" font-size="32">🏮</text><text x="145" y="85" font-size="26">🏮</text><circle cx="50" cy="15" r="2" fill="white"/><circle cx="140" cy="12" r="2" fill="white"/><circle cx="180" cy="20" r="1.5" fill="white"/><text x="70" y="125" font-size="12" fill="#ce93d8">元宵之夜</text></svg>`,
+  
+  fire_flowers: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#0d1b4b"/><text x="20" y="60" font-size="35">✨</text><text x="70" y="40" font-size="40">🎆</text><text x="130" y="55" font-size="35">✨</text><text x="160" y="35" font-size="30">🎇</text><text x="50" y="85" font-size="28">🔥</text><text x="110" y="90" font-size="25">🎇</text><text x="30" y="120" font-size="12" fill="#ffd54f">火树银花</text><text x="130" y="120" font-size="12" fill="#ffd54f">不夜城</text></svg>`,
+  
+  lantern_moon: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><circle cx="80" cy="35" r="28" fill="#fff9c4" opacity="0.95"/><text x="68" y="42" font-size="22">🌕</text><text x="15" y="85" font-size="28">🏮</text><text x="60" y="75" font-size="32">🏮</text><text x="110" y="80" font-size="26">🏮</text><text x="155" y="70" font-size="22">🏮</text><text x="70" y="125" font-size="12" fill="#ffd54f">灯月交辉</text></svg>`,
+  
+  cold_food_festival: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#795548"/><rect x="0" y="100" width="200" height="40" fill="#5d4037" opacity="0.8"/><text x="25" y="60" font-size="28">🔥</text><text x="75" y="50" font-size="35">❌</text><text x="120" y="55" font-size="28">🔥</text><text x="160" y="60" font-size="28">🔥</text><text x="60" y="90" font-size="14" fill="#a5d6a7">禁火</text><text x="130" y="90" font-size="14" fill="#a5d6a7">寒食</text><text x="70" y="125" font-size="12" fill="#bcaaa4">纪念介子推</text></svg>`,
+  
+  hanshi_memory: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#e8eaf6"/><rect x="60" y="40" width="80" height="70" rx="4" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="1"/><rect x="70" y="50" width="60" height="40" rx="2" fill="white" stroke="#e0e0e0" stroke-width="1"/><text x="85" y="75" font-size="12" fill="#757575">📜</text><text x="85" y="100" font-size="10" fill="#9e9e9e">寒食寄京师</text><text x="20" y="60" font-size="14">🌧️</text><text x="170" y="55" font-size="14">🌧️</text><text x="65" y="125" font-size="11" fill="#7986cb">思念诸弟</text></svg>`,
+  
+  hanshi_games: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgsk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#c8e6c9"/><stop offset="100%" style="stop-color:#a5d6a7"/></linearGradient></defs><rect width="200" height="140" fill="url(#hgsk)"/><ellipse cx="100" cy="120" rx="90" ry="20" fill="#81c784" opacity="0.5"/><text x="40" y="80" font-size="35">⚽</text><text x="120" y="70" font-size="30">🎾</text><text x="85" y="60" font-size="28">🏃</text><text x="50" y="115" font-size="12" fill="#2e7d32">蹴鞠秋千</text><text x="115" y="115" font-size="12" fill="#2e7d32">少年嬉戏</text></svg>`,
+  
+  qingming_tomb: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#90a4ae"/><ellipse cx="100" cy="70" rx="100" ry="70" fill="#78909c" opacity="0.5"/><rect x="80" y="55" width="40" height="30" rx="2" fill="#8d6e63"/><polygon points="100,30 80,55 120,55" fill="#795548"/><rect x="75" y="85" width="50" height="5" fill="#6d4c41"/><text x="30" y="50" font-size="14">🌧️</text><text x="50" y="45" font-size="12">🌧️</text><text x="65" y="55" font-size="14">🌧️</text><text x="20" y="125" font-size="11" fill="#546e7a">清明扫墓</text><text x="130" y="125" font-size="11" fill="#546e7a">慎终追远</text></svg>`,
+  
+  qingming_study: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#f5f5f5"/><rect x="50" y="35" width="100" height="80" rx="4" fill="#fff8e1" stroke="#ffd54f" stroke-width="2"/><rect x="60" y="50" width="80" height="50" rx="2" fill="white" stroke="#e0e0e0" stroke-width="1"/><text x="80" y="80" font-size="14" fill="#5d4037">📖</text><text x="100" y="78" font-size="10" fill="#757575">苦读</text><text x="65" y="125" font-size="11" fill="#9e9e9e">无花无酒</text><text x="125" y="125" font-size="11" fill="#9e9e9e">读书灯</text></svg>`,
+  
+  qingming_spring: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qssk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#81d4fa"/><stop offset="100%" style="stop-color:#c8e6c9"/></linearGradient></defs><rect width="200" height="140" fill="url(#qssk)"/><text x="20" y="50" font-size="28">🌸</text><text x="60" y="45" font-size="25">🌸</text><text x="95" y="50" font-size="28">🌸</text><text x="130" y="45" font-size="22">🌸</text><text x="165" y="50" font-size="25">🌸</text><ellipse cx="100" cy="115" rx="90" ry="20" fill="#a5d6a7" opacity="0.6"/><text x="70" y="130" font-size="12" fill="#2e7d32">梨花风起</text><text x="130" y="130" font-size="12" fill="#2e7d32">游子寻春</text></svg>`,
+  
+  qingming_noble: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qnsk" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#fff8e1"/><stop offset="100%" style="stop-color:#ffe0b2"/></linearGradient></defs><rect width="200" height="140" fill="url(#qnsk)"/><text x="30" y="60" font-size="22">👸</text><text x="80" y="55" font-size="18">🌸</text><text x="120" y="60" font-size="20">🌷</text><text x="155" y="55" font-size="18">👘</text><ellipse cx="100" cy="110" rx="80" ry="15" fill="#ffccbc" opacity="0.5"/><text x="65" y="125" font-size="11" fill="#8d6e63">清娥画扇</text><text x="125" y="125" font-size="11" fill="#8d6e63">繁花春树</text></svg>`,
+  
+  dragon_boat_race: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1565c0"/><path d="M15 85 Q100 65 185 85 L180 100 Q100 82 20 100 Z" fill="#c62828"/><path d="M15 85 Q100 70 185 85" fill="none" stroke="#ff8f00" stroke-width="3"/><text x="70" y="82" font-size="20">🐉</text><text x="5" y="70" font-size="16">🌊</text><text x="45" y="65" font-size="14">💦</text><text x="85" y="60" font-size="14">💦</text><text x="125" y="65" font-size="14">💦</text><text x="160" y="70" font-size="16">🌊</text><text x="60" y="120" font-size="12" fill="#ffd54f">龙舟竞渡</text><text x="120" y="120" font-size="12" fill="#ffd54f">鼙鼓雷鸣</text></svg>`,
+  
+  duanwu_custom: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#e8f5e9"/><text x="25" y="60" font-size="28">🍙</text><text x="75" y="55" font-size="25">🍙</text><text x="125" y="60" font-size="22">🍙</text><text x="30" y="95" font-size="18">🌿</text><text x="80" y="90" font-size="16">🌿</text><text x="130" y="95" font-size="18">🌿</text><text x="60" y="125" font-size="11" fill="#2e7d32">粽香艾香</text><text x="120" y="125" font-size="11" fill="#2e7d32">端午习俗</text></svg>`,
+  
+  duanwu_reflection: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#263238"/><circle cx="170" cy="30" r="18" fill="#fff9c4" opacity="0.85"/><rect x="55" y="50" width="70" height="60" rx="4" fill="#37474f"/><text x="75" y="85" font-size="14" fill="#90a4ae">💭</text><text x="90" y="83" font-size="10" fill="#b0bec5">思</text><text x="30" y="70" font-size="14" fill="#78909c">少年佳节</text><text x="130" y="70" font-size="14" fill="#78909c">鬓丝白头</text><text x="60" y="125" font-size="10" fill="#607d8b">感慨人生</text></svg>`,
+  
+  qixi_night: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><circle cx="50" cy="25" r="10" fill="#fff9c4" opacity="0.8"/><circle cx="155" cy="22" r="8" fill="#fffde7" opacity="0.8"/><path d="M10 65 Q100 45 190 65" fill="none" stroke="#9e9e9e" stroke-width="0.5" opacity="0.4"/><text x="87" y="58" font-size="22">🌉</text><text x="25" y="95" font-size="18">👫</text><text x="145" y="90" font-size="18">👫</text><circle cx="30" cy="12" r="1.5" fill="white" opacity="0.7"/><circle cx="80" cy="8" r="1.5" fill="white" opacity="0.6"/><circle cx="130" cy="10" r="1" fill="white" opacity="0.7"/><circle cx="175" cy="15" r="1.5" fill="white" opacity="0.5"/><text x="60" y="125" font-size="11" fill="#ce93d8">银烛秋光</text><text x="120" y="125" font-size="11" fill="#ce93d8">卧看双星</text></svg>`,
+  
+  qixi_longing: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#311b92"/><circle cx="100" cy="30" r="22" fill="#fff9c4" opacity="0.9"/><text x="88" y="37" font-size="18">🌕</text><path d="M10 80 Q100 55 190 80" fill="none" stroke="#9e9e9e" stroke-width="0.5" opacity="0.4"/><text x="85" y="75" font-size="20">🌉</text><text x="30" y="105" font-size="16">👤</text><text x="150" y="100" font-size="16">👤</text><text x="70" y="125" font-size="10" fill="#e1bee7">经年客</text><text x="120" y="125" font-size="10" fill="#e1bee7">不如河鼓</text></svg>`,
+  
+  mid_autumn_lonely: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#0d1b4b"/><circle cx="160" cy="35" r="30" fill="#fff9c4" opacity="0.95"/><circle cx="160" cy="35" r="26" fill="#ffd54f"/><text x="148" y="42" font-size="24">🌕</text><rect x="40" y="65" width="50" height="50" rx="3" fill="#1a237e" opacity="0.8"/><rect x="45" y="73" width="10" height="10" rx="1" fill="#fff9c4" opacity="0.3"/><rect x="60" y="73" width="10" height="10" rx="1" fill="#fff9c4" opacity="0.2"/><text x="20" y="130" font-size="11" fill="#90caf9">西北望乡</text><text x="130" y="130" font-size="11" fill="#90caf9">今夜清光</text></svg>`,
+  
+  new_year_eve_alone: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#263238"/><rect x="55" y="40" width="60" height="60" rx="4" fill="#37474f"/><rect x="65" y="52" width="15" height="12" rx="2" fill="#fff9c4" opacity="0.3"/><rect x="85" y="52" width="15" height="12" rx="2" fill="#fff9c4" opacity="0.2"/><rect x="72" y="75" width="16" height="25" rx="2" fill="#4e342e"/><text x="15" y="55" font-size="14" fill="#78909c">旅馆</text><text x="15" y="75" font-size="14" fill="#78909c">寒灯</text><text x="25" y="130" font-size="10" fill="#607d8b">独不眠</text><text x="120" y="130" font-size="10" fill="#607d8b">思千里</text></svg>`,
+  
+  snowy_new_year: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#37474f"/><rect x="55" y="35" width="50" height="55" rx="4" fill="#455a64"/><rect x="63" y="45" width="12" height="10" rx="2" fill="#fff9c4" opacity="0.4"/><rect x="80" y="45" width="12" height="10" rx="2" fill="#fff9c4" opacity="0.3"/><rect x="70" y="65" width="15" height="25" rx="2" fill="#5d4037"/><circle cx="35" cy="20" r="3" fill="white" opacity="0.9"/><circle cx="60" cy="12" r="2.5" fill="white" opacity="0.8"/><circle cx="90" cy="8" r="3" fill="white" opacity="0.9"/><circle cx="120" cy="15" r="2" fill="white" opacity="0.7"/><circle cx="150" cy="10" r="2.5" fill="white" opacity="0.8"/><circle cx="175" cy="20" r="2" fill="white" opacity="0.7"/><circle cx="30" cy="35" r="2" fill="white" opacity="0.6"/><circle cx="170" cy="35" r="2.5" fill="white" opacity="0.7"/><text x="25" y="130" font-size="10" fill="#b0bec5">嘉瑞天教</text><text x="125" y="130" font-size="10" fill="#b0bec5">北风吹雪</text></svg>`,
+
+  // ===== 以下为补全的37个缺失主题 =====
+
+  // 春季·雨水 - 春江水暖（绝句）
+  spring_river: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="srk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#b3e5fc"/></linearGradient></defs><rect width="200" height="140" fill="url(#srk)"/><ellipse cx="100" cy="100" rx="110" ry="45" fill="#4fc3f7" opacity="0.6"/><ellipse cx="100" cy="108" rx="110" ry="38" fill="#29b6f6" opacity="0.7"/><path d="M0 95 Q50 85 100 95 Q150 105 200 95" fill="none" stroke="#81d4fa" stroke-width="2" opacity="0.7"/><path d="M0 108 Q50 98 100 108 Q150 118 200 108" fill="none" stroke="#81d4fa" stroke-width="1.5" opacity="0.5"/><circle cx="160" cy="28" r="18" fill="#ffd54f" opacity="0.9"/><text x="148" y="35" font-size="15">☀️</text><text x="22" y="85" font-size="22">🐦</text><text x="100" y="80" font-size="18">🦆</text><ellipse cx="40" cy="88" rx="18" ry="8" fill="#a5d6a7" opacity="0.7"/><ellipse cx="155" cy="90" rx="22" ry="9" fill="#81c784" opacity="0.6"/><text x="65" y="128" font-size="11" fill="#0277bd">迟日江山丽</text><text x="125" y="128" font-size="11" fill="#0277bd">春风花草香</text></svg>`,
+
+  // 春季·惊蛰 - 惊雷春雨（观田家）
+  thunder: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#37474f"/><ellipse cx="70" cy="30" rx="55" ry="28" fill="#455a64"/><ellipse cx="140" cy="25" rx="50" ry="25" fill="#546e7a"/><ellipse cx="105" cy="35" rx="65" ry="30" fill="#607d8b"/><path d="M90 60 L80 85 L95 85 L82 115" stroke="#ffd54f" stroke-width="3" fill="none"/><path d="M115 55 L105 80 L118 80 L107 112" stroke="#ffeb3b" stroke-width="2.5" fill="none"/><line x1="30" y1="75" x2="28" y2="95" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="55" y1="78" x2="53" y2="98" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="160" y1="73" x2="158" y2="93" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="180" y1="78" x2="178" y2="98" stroke="#90caf9" stroke-width="2" opacity="0.7"/><ellipse cx="100" cy="130" rx="90" ry="10" fill="#2e7d32" opacity="0.5"/><text x="55" y="128" font-size="10" fill="#a5d6a7">一雷惊蛰始</text></svg>`,
+
+  // 春季·惊蛰 - 春雷万物（新雷）
+  spring_thunder: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="stk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#4a148c"/><stop offset="50%" style="stop-color:#1a237e"/><stop offset="100%" style="stop-color:#1b5e20"/></linearGradient></defs><rect width="200" height="140" fill="url(#stk)"/><path d="M100 15 L88 55 L105 55 L90 95" stroke="#ffd740" stroke-width="4" fill="none"/><circle cx="100" cy="12" r="8" fill="#ffeb3b" opacity="0.8"/><text x="20" y="60" font-size="18">🌸</text><text x="50" y="75" font-size="16">🌺</text><text x="140" y="65" font-size="20">🌷</text><text x="165" y="80" font-size="16">🌼</text><text x="25" y="100" font-size="16">🌿</text><text x="155" y="105" font-size="14">🌱</text><text x="55" y="128" font-size="10" fill="#a5d6a7">千红万紫</text><text x="120" y="128" font-size="10" fill="#a5d6a7">新雷第一声</text></svg>`,
+
+  // 春季·春分 - 春分日（春分）
+  spring_equinox: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sek" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e8f5e9"/><stop offset="100%" style="stop-color:#b2dfdb"/></linearGradient></defs><rect width="200" height="140" fill="url(#sek)"/><line x1="0" y1="70" x2="200" y2="70" stroke="#4dd0e1" stroke-width="1.5" stroke-dasharray="8,4" opacity="0.7"/><circle cx="100" cy="70" r="22" fill="#ffd54f" opacity="0.9"/><text x="88" y="77" font-size="18">☀️</text><ellipse cx="30" cy="108" rx="25" ry="14" fill="#81c784" opacity="0.8"/><ellipse cx="170" cy="110" rx="25" ry="12" fill="#66bb6a" opacity="0.8"/><rect x="25" y="94" width="5" height="14" fill="#5d4037"/><rect x="167" y="98" width="5" height="12" fill="#5d4037"/><text x="20" y="50" font-size="15">🌸</text><text x="155" y="50" font-size="15">🌸</text><text x="60" y="128" font-size="10" fill="#00695c">春色正中分</text><text x="120" y="128" font-size="10" fill="#00695c">燕飞花落纷</text></svg>`,
+
+  // 春季·谷雨 - 晚春（韩愈）
+  late_spring: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lsk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fffde7"/><stop offset="100%" style="stop-color:#f1f8e9"/></linearGradient></defs><rect width="200" height="140" fill="url(#lsk)"/><circle cx="165" cy="25" r="18" fill="#ffd54f" opacity="0.9"/><ellipse cx="100" cy="115" rx="100" ry="28" fill="#a5d6a7" opacity="0.6"/><text x="10" y="65" font-size="20">🌸</text><text x="40" y="55" font-size="18">🌺</text><text x="75" y="48" font-size="22">🌸</text><text x="110" y="55" font-size="20">🌷</text><text x="145" y="60" font-size="18">🌸</text><text x="170" y="65" font-size="16">🌼</text><text x="25" y="85" font-size="14">🍃</text><text x="60" y="90" font-size="16">🍃</text><text x="120" y="82" font-size="18">🦋</text><text x="155" y="90" font-size="14">🍃</text><text x="55" y="130" font-size="11" fill="#388e3c">草木知春</text><text x="120" y="130" font-size="11" fill="#388e3c">百花争艳</text></svg>`,
+
+  // 春季·谷雨 - 子规啼鸣（闻子规）
+  cuckoo: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cuk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fce4ec"/><stop offset="100%" style="stop-color:#f8bbd0"/></linearGradient></defs><rect width="200" height="140" fill="url(#cuk)"/><rect x="85" y="45" width="12" height="85" fill="#5d4037"/><circle cx="91" cy="30" r="28" fill="#a5d6a7" opacity="0.8"/><circle cx="75" cy="22" r="20" fill="#81c784"/><circle cx="108" cy="24" r="22" fill="#66bb6a" opacity="0.9"/><text x="65" y="35" font-size="22">🐦</text><path d="M115 40 Q140 30 165 35 Q170 45 165 50 Q140 45 115 45" fill="#fff" opacity="0.6"/><text x="125" y="43" font-size="8" fill="#e91e63">不如归去</text><ellipse cx="100" cy="130" rx="90" ry="12" fill="#66bb6a" opacity="0.4"/></svg>`,
+
+  // 夏季·立夏 - 初夏风景（山亭夏日）
+  summer_start: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ssk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#e8f5e9"/></linearGradient></defs><rect width="200" height="140" fill="url(#ssk)"/><circle cx="30" cy="30" r="22" fill="#ffd54f" opacity="0.9"/><ellipse cx="100" cy="110" rx="100" ry="35" fill="#81c784" opacity="0.7"/><rect x="88" y="45" width="12" height="70" fill="#5d4037"/><ellipse cx="94" cy="38" rx="32" ry="22" fill="#4caf50"/><ellipse cx="78" cy="32" rx="24" ry="18" fill="#43a047"/><ellipse cx="110" cy="35" rx="26" ry="20" fill="#388e3c"/><text x="30" y="95" font-size="14">🌊</text><text x="150" y="100" font-size="14">🌊</text><text x="60" y="128" font-size="10" fill="#1b5e20">绿树阴浓</text><text x="120" y="128" font-size="10" fill="#1b5e20">夏日初长</text></svg>`,
+
+  // 夏季·小满 - 荷塘（晓出净慈寺送林子方）
+  lotus_pond: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#29b6f6"/><ellipse cx="100" cy="110" rx="110" ry="38" fill="#0288d1" opacity="0.7"/><ellipse cx="40" cy="95" rx="28" ry="12" fill="#4caf50"/><ellipse cx="100" cy="88" rx="35" ry="14" fill="#43a047"/><ellipse cx="165" cy="96" rx="25" ry="10" fill="#4caf50"/><path d="M90 72 Q88 58 95 48 Q102 58 100 72" fill="#ff4081"/><path d="M95 72 Q83 60 80 50 Q93 55 95 72" fill="#e91e63"/><path d="M100 72 Q112 60 115 50 Q102 55 100 72" fill="#e91e63"/><path d="M90 72 Q80 65 78 56 Q88 62 90 72" fill="#f48fb1"/><path d="M100 72 Q120 65 122 56 Q110 62 100 72" fill="#f48fb1"/><circle cx="95" cy="70" r="5" fill="#ffd54f"/><path d="M130 78 Q128 64 135 54 Q142 64 140 78" fill="#ff80ab"/><path d="M135 78 Q123 66 120 56 Q133 61 135 78" fill="#ff4081"/><path d="M140 78 Q152 66 155 56 Q142 61 140 78" fill="#ff4081"/><circle cx="135" cy="76" r="4" fill="#ffd54f"/><text x="55" y="130" font-size="10" fill="#0d47a1">接天莲叶无穷碧</text></svg>`,
+
+  // 夏季·芒种 - 麦收（芒种）
+  wheat_field: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wfk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff8e1"/><stop offset="100%" style="stop-color:#f9a825" offset="100%"/></linearGradient></defs><rect width="200" height="140" fill="#87ceeb"/><circle cx="170" cy="30" r="20" fill="#ffd54f" opacity="0.95"/><rect x="0" y="75" width="200" height="65" fill="#f9a825" opacity="0.8"/><rect x="0" y="85" width="200" height="55" fill="#f57f17" opacity="0.6"/><line x1="10" y1="75" x2="15" y2="50" stroke="#f9a825" stroke-width="3"/><line x1="30" y1="72" x2="35" y2="47" stroke="#f9a825" stroke-width="3"/><line x1="50" y1="75" x2="55" y2="50" stroke="#f9a825" stroke-width="3"/><line x1="70" y1="73" x2="75" y2="48" stroke="#f9a825" stroke-width="3"/><line x1="90" y1="75" x2="95" y2="50" stroke="#f9a825" stroke-width="3"/><line x1="110" y1="72" x2="115" y2="47" stroke="#f9a825" stroke-width="3"/><line x1="130" y1="75" x2="135" y2="50" stroke="#f9a825" stroke-width="3"/><line x1="150" y1="73" x2="155" y2="48" stroke="#f9a825" stroke-width="3"/><ellipse cx="15" cy="47" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><ellipse cx="35" cy="44" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><ellipse cx="55" cy="47" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><ellipse cx="75" cy="45" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><ellipse cx="95" cy="47" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><ellipse cx="115" cy="44" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><ellipse cx="135" cy="47" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><ellipse cx="155" cy="45" rx="6" ry="10" fill="#ff8f00" opacity="0.8"/><text x="60" y="128" font-size="11" fill="#3e2723">麦收芒种</text><text x="120" y="128" font-size="11" fill="#3e2723">农忙时节</text></svg>`,
+
+  // 夏季·芒种 - 耕田（悯农）
+  farmland: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="flk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#87ceeb"/><stop offset="100%" style="stop-color:#e8f5e9"/></linearGradient></defs><rect width="200" height="140" fill="url(#flk)"/><circle cx="170" cy="25" r="18" fill="#ffd54f" opacity="0.9"/><text x="158" y="32" font-size="14">☀️</text><rect x="0" y="90" width="200" height="50" fill="#795548" opacity="0.8"/><rect x="0" y="95" width="200" height="45" fill="#6d4c41" opacity="0.6"/><line x1="20" y1="90" x2="25" y2="65" stroke="#388e3c" stroke-width="2.5"/><line x1="45" y1="88" x2="50" y2="63" stroke="#388e3c" stroke-width="2.5"/><line x1="70" y1="90" x2="75" y2="65" stroke="#388e3c" stroke-width="2.5"/><line x1="95" y1="88" x2="100" y2="63" stroke="#388e3c" stroke-width="2.5"/><line x1="120" y1="90" x2="125" y2="65" stroke="#388e3c" stroke-width="2.5"/><line x1="145" y1="88" x2="150" y2="63" stroke="#388e3c" stroke-width="2.5"/><line x1="170" y1="90" x2="175" y2="65" stroke="#388e3c" stroke-width="2.5"/><text x="35" y="110" font-size="20">👨‍🌾</text><text x="130" y="112" font-size="20">🌾</text><text x="55" y="130" font-size="10" fill="#bcaaa4">汗滴禾下土</text><text x="120" y="130" font-size="10" fill="#bcaaa4">粒粒皆辛苦</text></svg>`,
+
+  // 夏季·夏至 - 农田插秧（乡村四月）
+  rice_planting: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#87ceeb"/><circle cx="165" cy="25" r="18" fill="#ffd54f" opacity="0.9"/><rect x="0" y="90" width="200" height="50" fill="#4fc3f7" opacity="0.7"/><line x1="10" y1="90" x2="15" y2="68" stroke="#388e3c" stroke-width="2"/><line x1="30" y1="88" x2="35" y2="66" stroke="#388e3c" stroke-width="2"/><line x1="50" y1="90" x2="55" y2="68" stroke="#388e3c" stroke-width="2"/><line x1="70" y1="88" x2="75" y2="66" stroke="#388e3c" stroke-width="2"/><line x1="90" y1="90" x2="95" y2="68" stroke="#388e3c" stroke-width="2"/><line x1="110" y1="88" x2="115" y2="66" stroke="#388e3c" stroke-width="2"/><line x1="130" y1="90" x2="135" y2="68" stroke="#388e3c" stroke-width="2"/><line x1="150" y1="88" x2="155" y2="66" stroke="#388e3c" stroke-width="2"/><line x1="170" y1="90" x2="175" y2="68" stroke="#388e3c" stroke-width="2"/><text x="30" y="85" font-size="18">👩‍🌾</text><text x="80" y="83" font-size="18">👨‍🌾</text><text x="130" y="85" font-size="18">👩‍🌾</text><ellipse cx="100" cy="60" rx="80" ry="18" fill="#c8e6c9" opacity="0.6"/><text x="55" y="128" font-size="10" fill="#0d47a1">乡村四月</text><text x="120" y="128" font-size="10" fill="#0d47a1">才了蚕桑</text></svg>`,
+
+  // 夏季·小暑 - 丰收（西江月·夜行黄沙道中）
+  harvest: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><circle cx="100" cy="30" r="22" fill="#fff9c4" opacity="0.9"/><circle cx="100" cy="30" r="18" fill="#ffd54f"/><text x="88" y="37" font-size="16">🌕</text><rect x="0" y="80" width="200" height="60" fill="#4caf50" opacity="0.7"/><rect x="0" y="90" width="200" height="50" fill="#388e3c" opacity="0.5"/><line x1="10" y1="80" x2="14" y2="55" stroke="#ffd54f" stroke-width="3"/><line x1="30" y1="78" x2="34" y2="53" stroke="#ffd54f" stroke-width="3"/><line x1="50" y1="80" x2="54" y2="55" stroke="#ffd54f" stroke-width="3"/><line x1="70" y1="78" x2="74" y2="53" stroke="#ffd54f" stroke-width="3"/><line x1="90" y1="80" x2="94" y2="55" stroke="#ffd54f" stroke-width="3"/><line x1="110" y1="78" x2="114" y2="53" stroke="#ffd54f" stroke-width="3"/><line x1="130" y1="80" x2="134" y2="55" stroke="#ffd54f" stroke-width="3"/><ellipse cx="14" cy="52" rx="5" ry="8" fill="#ff8f00"/><ellipse cx="34" cy="50" rx="5" ry="8" fill="#ff8f00"/><ellipse cx="54" cy="52" rx="5" ry="8" fill="#ff8f00"/><ellipse cx="74" cy="50" rx="5" ry="8" fill="#ff8f00"/><ellipse cx="94" cy="52" rx="5" ry="8" fill="#ff8f00"/><ellipse cx="114" cy="50" rx="5" ry="8" fill="#ff8f00"/><ellipse cx="134" cy="52" rx="5" ry="8" fill="#ff8f00"/><text x="30" y="20" font-size="10" fill="#b0bec5">明月别枝</text><text x="130" y="20" font-size="10" fill="#b0bec5">稻花香里</text></svg>`,
+
+  // 夏季·大暑 - 消夏（消夏）
+  summer_heat: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff8e1"/><stop offset="100%" style="stop-color:#fff3e0"/></linearGradient></defs><rect width="200" height="140" fill="url(#shk)"/><circle cx="100" cy="35" r="35" fill="#ffd54f" opacity="0.95"/><circle cx="100" cy="35" r="28" fill="#ffca28"/><text x="85" y="42" font-size="22">☀️</text><ellipse cx="100" cy="120" rx="90" ry="22" fill="#a5d6a7" opacity="0.5"/><path d="M40 100 Q45 80 55 78 Q65 76 70 78 Q75 80 65 90 Q55 95 40 100" fill="#4fc3f7" opacity="0.7"/><path d="M120 92 Q125 72 135 70 Q145 68 150 70 Q155 72 145 82 Q135 87 120 92" fill="#4fc3f7" opacity="0.7"/><text x="28" y="125" font-size="10" fill="#388e3c">手弄绿杨枝</text><text x="120" y="125" font-size="10" fill="#388e3c">消夏纳凉</text></svg>`,
+
+  // 夏季·夏至 - 夏日长（晓出净慈寺）
+  summer_festival: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sfk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#e8f5e9"/></linearGradient></defs><rect width="200" height="140" fill="url(#sfk)"/><circle cx="30" cy="30" r="24" fill="#ffd54f" opacity="0.9"/><text x="18" y="37" font-size="20">☀️</text><text x="20" y="80" font-size="24">🍉</text><text x="75" y="75" font-size="22">🌞</text><text x="130" y="80" font-size="24">🍦</text><text x="155" y="100" font-size="18">🌿</text><ellipse cx="100" cy="118" rx="90" ry="20" fill="#a5d6a7" opacity="0.5"/><text x="55" y="128" font-size="10" fill="#1b5e20">夏日悠长</text><text x="120" y="128" font-size="10" fill="#1b5e20">消暑乐趣</text></svg>`,
+
+  // 夏季·大暑 - 傍晚纳凉（夏夜追凉）
+  summer_evening: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><circle cx="160" cy="30" r="20" fill="#fff9c4" opacity="0.9"/><text x="148" y="37" font-size="16">🌕</text><ellipse cx="100" cy="118" rx="100" ry="25" fill="#1b5e20" opacity="0.7"/><rect x="40" y="50" width="50" height="65" rx="3" fill="#0d47a1" opacity="0.8"/><rect x="46" y="58" width="12" height="10" rx="2" fill="#ffd54f" opacity="0.5"/><rect x="63" y="58" width="12" height="10" rx="2" fill="#ffd54f" opacity="0.3"/><rect x="58" y="78" width="10" height="20" rx="2" fill="#5d4037"/><text x="110" y="75" font-size="18">🌙</text><circle cx="30" cy="22" r="2" fill="white" opacity="0.7"/><circle cx="80" cy="12" r="1.5" fill="white"/><circle cx="120" cy="15" r="2" fill="white" opacity="0.8"/><circle cx="50" cy="10" r="1.5" fill="white" opacity="0.6"/><text x="55" y="128" font-size="10" fill="#b2dfdb">夜凉如水</text><text x="120" y="128" font-size="10" fill="#b2dfdb">追凉乘月</text></svg>`,
+
+  // 夏季·大暑 - 炎热（大暑）
+  hot_summer: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="hsk" cx="50%" cy="40%" r="50%"><stop offset="0%" style="stop-color:#ffca28"/><stop offset="100%" style="stop-color:#ff6f00"/></radialGradient></defs><rect width="200" height="140" fill="#ff6f00"/><circle cx="100" cy="45" r="40" fill="url(#hsk)"/><text x="82" y="55" font-size="28">🌞</text><path d="M100 5 L100 20" stroke="#ffd54f" stroke-width="3"/><path d="M100 75 L100 88" stroke="#ffd54f" stroke-width="3"/><path d="M60 45 L47 45" stroke="#ffd54f" stroke-width="3"/><path d="M140 45 L153 45" stroke="#ffd54f" stroke-width="3"/><path d="M72 17 L62 27" stroke="#ffd54f" stroke-width="2.5"/><path d="M128 17 L138 27" stroke="#ffd54f" stroke-width="2.5"/><ellipse cx="100" cy="125" rx="80" ry="15" fill="#e65100" opacity="0.5"/><text x="55" y="128" font-size="10" fill="#fff8e1">大暑蒸腾</text><text x="120" y="128" font-size="10" fill="#fff8e1">酷热难当</text></svg>`,
+
+  // 夏季·处暑 - 傍晚凉意（纳凉）
+  evening_cool: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="eck" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e8eaf6"/><stop offset="100%" style="stop-color:#c5cae9"/></linearGradient></defs><rect width="200" height="140" fill="url(#eck)"/><circle cx="165" cy="35" r="22" fill="#fff9c4" opacity="0.9"/><text x="153" y="42" font-size="18">🌙</text><ellipse cx="100" cy="112" rx="90" ry="25" fill="#1b5e20" opacity="0.5"/><rect x="60" y="55" width="70" height="55" rx="3" fill="#283593" opacity="0.7"/><rect x="68" y="63" width="12" height="10" rx="2" fill="#ffd54f" opacity="0.4"/><rect x="85" y="63" width="12" height="10" rx="2" fill="#ffd54f" opacity="0.3"/><rect x="75" y="80" width="12" height="20" rx="2" fill="#5d4037"/><text x="25" y="85" font-size="20">🍃</text><text x="155" y="80" font-size="18">🍃</text><circle cx="25" cy="18" r="2" fill="white" opacity="0.7"/><circle cx="60" cy="10" r="1.5" fill="white" opacity="0.6"/><circle cx="100" cy="12" r="2" fill="white" opacity="0.8"/><text x="55" y="128" font-size="10" fill="#7986cb">竹深树密</text><text x="120" y="128" font-size="10" fill="#7986cb">虫鸣夜凉</text></svg>`,
+
+  // 秋季·立秋 - 立秋（立秋）
+  autumn_start: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ask" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff3e0"/><stop offset="100%" style="stop-color:#ffe0b2"/></linearGradient></defs><rect width="200" height="140" fill="url(#ask)"/><circle cx="160" cy="30" r="20" fill="#ffd54f" opacity="0.9"/><rect x="88" y="40" width="12" height="80" fill="#6d4c41"/><circle cx="94" cy="30" r="32" fill="#ff9800" opacity="0.85"/><circle cx="78" cy="22" r="22" fill="#ff8f00"/><circle cx="112" cy="24" r="26" fill="#e65100" opacity="0.9"/><text x="18" y="75" font-size="18">🍂</text><text x="158" y="72" font-size="16">🍁</text><text x="40" y="125" font-size="14">🍂🍁🍂</text><text x="110" y="125" font-size="14">🍁🍂</text></svg>`,
+
+  // 秋季·立秋 - 山行秋色（山行）
+  mountain_autumn2: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ma2k" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff8e1"/><stop offset="100%" style="stop-color:#fff3e0"/></linearGradient></defs><rect width="200" height="140" fill="url(#ma2k)"/><polygon points="15,140 75,55 135,140" fill="#e65100"/><polygon points="75,140 140,50 200,140" fill="#f4511e" opacity="0.9"/><rect x="0" y="110" width="200" height="30" fill="#4caf50" opacity="0.5"/><circle cx="165" cy="25" r="20" fill="#ffd54f" opacity="0.9"/><text x="22" y="115" font-size="16">🍁</text><text x="90" y="112" font-size="18">🍂</text><text x="155" y="115" font-size="16">🍁</text><text x="60" y="128" font-size="11" fill="#3e2723">停车坐爱</text><text x="120" y="128" font-size="11" fill="#3e2723">枫林晚</text></svg>`,
+
+  // 秋季·处暑 - 处暑（长江二首）
+  end_of_heat: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ehk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#b3e5fc"/></linearGradient></defs><rect width="200" height="140" fill="url(#ehk)"/><circle cx="30" cy="28" r="18" fill="#ffd54f" opacity="0.85"/><path d="M0 80 Q50 68 100 80 Q150 92 200 80 L200 140 L0 140 Z" fill="#29b6f6" opacity="0.7"/><path d="M0 90 Q50 78 100 90 Q150 102 200 90" fill="none" stroke="#81d4fa" stroke-width="2"/><text x="15" y="65" font-size="18">🦅</text><text x="75" y="55" font-size="22">🦅</text><text x="145" y="62" font-size="18">🦅</text><ellipse cx="100" cy="62" rx="80" ry="18" fill="#fffde7" opacity="0.4"/><text x="55" y="130" font-size="11" fill="#0277bd">处暑渐凉</text><text x="120" y="130" font-size="11" fill="#0277bd">长江秋色</text></svg>`,
+
+  // 秋季·白露 - 早秋（早秋）
+  early_autumn: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="eak" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#f3e5f5"/><stop offset="100%" style="stop-color:#e8eaf6"/></linearGradient></defs><rect width="200" height="140" fill="url(#eak)"/><circle cx="165" cy="28" r="18" fill="#fff9c4" opacity="0.95"/><text x="153" y="35" font-size="14">🌙</text><ellipse cx="60" cy="95" rx="45" ry="25" fill="#a5d6a7" opacity="0.7"/><ellipse cx="145" cy="98" rx="40" ry="22" fill="#81c784" opacity="0.7"/><rect x="55" y="70" width="8" height="25" fill="#5d4037"/><rect x="140" y="74" width="8" height="24" fill="#5d4037"/><text x="22" y="50" font-size="14">🌫️</text><text x="70" y="45" font-size="14">🌫️</text><text x="120" y="42" font-size="14">🌫️</text><text x="168" y="50" font-size="14">🌫️</text><text x="55" y="128" font-size="10" fill="#7e57c2">疏桐已落叶</text><text x="120" y="128" font-size="10" fill="#7e57c2">白露初为霜</text></svg>`,
+
+  // 秋季·秋分 - 月夜（月夜）
+  moonlit_night: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#0d1b4b"/><circle cx="100" cy="40" r="30" fill="#fff9c4" opacity="0.97"/><circle cx="100" cy="40" r="26" fill="#ffd54f"/><text x="88" y="47" font-size="22">🌕</text><circle cx="30" cy="18" r="2" fill="white" opacity="0.7"/><circle cx="65" cy="10" r="1.5" fill="white"/><circle cx="140" cy="12" r="2" fill="white" opacity="0.8"/><circle cx="175" cy="20" r="1.5" fill="white" opacity="0.6"/><ellipse cx="100" cy="118" rx="95" ry="22" fill="#1a237e" opacity="0.7"/><rect x="30" y="75" width="40" height="40" rx="3" fill="#1e3a6e"/><rect x="130" y="70" width="50" height="45" rx="3" fill="#1e3a6e"/><rect x="35" y="83" width="8" height="10" rx="1" fill="#ffd54f" opacity="0.5"/><rect x="50" y="83" width="8" height="10" rx="1" fill="#ffd54f" opacity="0.3"/><rect x="135" y="80" width="8" height="10" rx="1" fill="#ffd54f" opacity="0.5"/><rect x="150" y="80" width="8" height="10" rx="1" fill="#ffd54f" opacity="0.3"/><text x="55" y="128" font-size="10" fill="#90caf9">今夜月明</text><text x="115" y="128" font-size="10" fill="#90caf9">人尽望</text></svg>`,
+
+  // 秋季·秋分 - 秋天鹤（秋词）
+  autumn_road: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ark" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff8e1"/><stop offset="100%" style="stop-color:#ffecb3"/></linearGradient></defs><rect width="200" height="140" fill="url(#ark)"/><circle cx="30" cy="30" r="20" fill="#ffd54f" opacity="0.9"/><text x="18" y="37" font-size="16">☀️</text><polygon points="10,120 60,70 110,120" fill="#ff9800" opacity="0.7"/><polygon points="80,120 130,65 180,120" fill="#ef6c00" opacity="0.7"/><polygon points="40,120 90,60 140,120" fill="#e65100" opacity="0.5"/><text x="70" y="60" font-size="22">🦢</text><text x="120" y="45" font-size="18">🦢</text><text x="50" y="128" font-size="10" fill="#3e2723">晴空一鹤</text><text x="115" y="128" font-size="10" fill="#3e2723">排云上九霄</text></svg>`,
+
+  // 秋季·寒露 - 秋夜（秋夕）
+  autumn_night: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#263238"/><circle cx="155" cy="30" r="22" fill="#fff9c4" opacity="0.9"/><circle cx="155" cy="30" r="18" fill="#ffd54f"/><text x="143" y="37" font-size="15">🌕</text><ellipse cx="100" cy="115" rx="95" ry="25" fill="#1b5e20" opacity="0.5"/><rect x="40" y="60" width="50" height="55" rx="3" fill="#37474f"/><rect x="48" y="68" width="10" height="10" rx="2" fill="#fff9c4" opacity="0.3"/><rect x="65" y="68" width="10" height="10" rx="2" fill="#fff9c4" opacity="0.2"/><rect x="55" y="88" width="12" height="20" rx="2" fill="#5d4037"/><circle cx="25" cy="18" r="2" fill="white" opacity="0.7"/><circle cx="60" cy="10" r="1.5" fill="white"/><circle cx="100" cy="12" r="2" fill="white" opacity="0.8"/><circle cx="185" cy="15" r="1.5" fill="white" opacity="0.6"/><text x="55" y="128" font-size="10" fill="#607d8b">梧桐半死</text><text x="120" y="128" font-size="10" fill="#607d8b">寒灯孤秋</text></svg>`,
+
+  // 秋季·寒露 - 寒露（寒露）
+  cold_dew: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cdk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#b3e5fc"/></linearGradient></defs><rect width="200" height="140" fill="url(#cdk)"/><line x1="20" y1="60" x2="14" y2="80" stroke="#90caf9" stroke-width="1.5" opacity="0.8"/><circle cx="14" cy="82" r="3" fill="#4fc3f7" opacity="0.9"/><line x1="50" y1="55" x2="44" y2="75" stroke="#90caf9" stroke-width="1.5" opacity="0.8"/><circle cx="44" cy="77" r="3" fill="#4fc3f7" opacity="0.9"/><line x1="90" y1="58" x2="84" y2="78" stroke="#90caf9" stroke-width="1.5" opacity="0.8"/><circle cx="84" cy="80" r="3" fill="#4fc3f7" opacity="0.9"/><line x1="130" y1="55" x2="124" y2="75" stroke="#90caf9" stroke-width="1.5" opacity="0.8"/><circle cx="124" cy="77" r="3" fill="#4fc3f7" opacity="0.9"/><line x1="170" y1="60" x2="164" y2="80" stroke="#90caf9" stroke-width="1.5" opacity="0.8"/><circle cx="164" cy="82" r="3" fill="#4fc3f7" opacity="0.9"/><ellipse cx="100" cy="112" rx="90" ry="25" fill="#a5d6a7" opacity="0.5"/><text x="20" y="38" font-size="14" fill="#90caf9">🌿</text><text x="80" y="38" font-size="14" fill="#90caf9">🍃</text><text x="150" y="38" font-size="14" fill="#90caf9">🌿</text><text x="55" y="128" font-size="10" fill="#1565c0">寒露凝珠</text><text x="120" y="128" font-size="10" fill="#1565c0">天色将寒</text></svg>`,
+
+  // 秋季·霜降 - 重阳（九日齐山登高）
+  chongyang: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cgk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fff8e1"/><stop offset="100%" style="stop-color:#ffe0b2"/></linearGradient></defs><rect width="200" height="140" fill="url(#cgk)"/><circle cx="170" cy="28" r="18" fill="#ffd54f" opacity="0.9"/><polygon points="100,10 115,60 170,60 125,90 140,140 100,110 60,140 75,90 30,60 85,60" fill="#ffd54f" opacity="0.3"/><text x="70" y="80" font-size="28">⛰️</text><text x="30" y="65" font-size="18">🌼</text><text x="140" y="62" font-size="18">🌼</text><text x="50" y="105" font-size="18">🍶</text><text x="130" y="100" font-size="18">🌿</text><text x="55" y="128" font-size="10" fill="#e65100">登高望远</text><text x="120" y="128" font-size="10" fill="#e65100">茱萸插鬓</text></svg>`,
+
+  // 秋季·霜降 - 霜降（枫桥夜泊）
+  frost_moon: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><circle cx="165" cy="35" r="24" fill="#fff9c4" opacity="0.9"/><circle cx="165" cy="35" r="20" fill="#ffd54f"/><text x="153" y="42" font-size="16">🌕</text><path d="M0 85 Q50 70 100 85 Q150 100 200 85 L200 140 L0 140 Z" fill="#4fc3f7" opacity="0.5"/><text x="20" y="68" font-size="20">🦅</text><text x="155" y="62" font-size="18">🦅</text><polygon points="85,100 105,100 100,80 105,85 110,80 115,100 135,100 130,115 115,110 110,120 105,110 100,120 95,110 80,115 70,100" fill="#e65100" opacity="0.6"/><text x="80" y="102" font-size="14">🛶</text><text x="55" y="128" font-size="10" fill="#90caf9">月落乌啼霜满天</text></svg>`,
+
+  // 冬季·立冬 - 立冬（立冬）
+  winter_start: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wsk2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#e8eaf6"/></linearGradient></defs><rect width="200" height="140" fill="url(#wsk2)"/><ellipse cx="60" cy="35" rx="45" ry="28" fill="#90a4ae" opacity="0.7"/><ellipse cx="140" cy="30" rx="50" ry="25" fill="#78909c" opacity="0.7"/><ellipse cx="100" cy="25" rx="60" ry="28" fill="#b0bec5" opacity="0.5"/><ellipse cx="100" cy="112" rx="95" ry="25" fill="#a5d6a7" opacity="0.4"/><line x1="30" y1="65" x2="28" y2="88" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="60" y1="60" x2="58" y2="83" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="90" y1="65" x2="88" y2="88" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="120" y1="60" x2="118" y2="83" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="150" y1="65" x2="148" y2="88" stroke="#90caf9" stroke-width="2" opacity="0.7"/><line x1="175" y1="60" x2="173" y2="83" stroke="#90caf9" stroke-width="2" opacity="0.7"/><text x="55" y="128" font-size="10" fill="#455a64">立冬始寒</text><text x="120" y="128" font-size="10" fill="#455a64">万物收藏</text></svg>`,
+
+  // 冬季·小雪 - 小雪（小雪）
+  light_snow: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lsk2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e8eaf6"/><stop offset="100%" style="stop-color:#eceff1"/></linearGradient></defs><rect width="200" height="140" fill="url(#lsk2)"/><ellipse cx="80" cy="30" rx="60" ry="28" fill="#b0bec5" opacity="0.7"/><ellipse cx="150" cy="25" rx="55" ry="25" fill="#90a4ae" opacity="0.7"/><circle cx="25" cy="65" r="3" fill="white" opacity="0.9"/><circle cx="50" cy="72" r="2.5" fill="white" opacity="0.9"/><circle cx="78" cy="62" r="3" fill="white" opacity="0.8"/><circle cx="105" cy="70" r="2.5" fill="white" opacity="0.9"/><circle cx="135" cy="65" r="3" fill="white" opacity="0.8"/><circle cx="165" cy="72" r="2.5" fill="white" opacity="0.9"/><circle cx="188" cy="62" r="3" fill="white" opacity="0.8"/><circle cx="40" cy="88" r="2" fill="white" opacity="0.7"/><circle cx="70" cy="92" r="2.5" fill="white" opacity="0.8"/><circle cx="100" cy="85" r="3" fill="white" opacity="0.9"/><circle cx="130" cy="90" r="2" fill="white" opacity="0.7"/><circle cx="160" cy="84" r="2.5" fill="white" opacity="0.8"/><ellipse cx="100" cy="120" rx="90" ry="18" fill="white" opacity="0.8"/><ellipse cx="100" cy="128" rx="90" ry="12" fill="white" opacity="0.6"/><text x="55" y="115" font-size="10" fill="#455a64">小雪初降</text><text x="120" y="115" font-size="10" fill="#455a64">天寒地冻</text></svg>`,
+
+  // 冬季·大雪 - 夜雪（夜雪）
+  night_snow: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><rect x="55" y="40" width="60" height="65" rx="4" fill="#283593"/><rect x="63" y="50" width="12" height="10" rx="2" fill="#fff9c4" opacity="0.5"/><rect x="80" y="50" width="12" height="10" rx="2" fill="#fff9c4" opacity="0.4"/><rect x="70" y="70" width="14" height="25" rx="2" fill="#5d4037"/><circle cx="25" cy="28" r="3" fill="white" opacity="0.9"/><circle cx="55" cy="18" r="2.5" fill="white" opacity="0.8"/><circle cx="85" cy="22" r="3" fill="white" opacity="0.9"/><circle cx="120" cy="15" r="2.5" fill="white" opacity="0.8"/><circle cx="155" cy="22" r="3" fill="white" opacity="0.9"/><circle cx="180" cy="15" r="2" fill="white" opacity="0.7"/><circle cx="40" cy="40" r="2.5" fill="white" opacity="0.8"/><circle cx="170" cy="35" r="2.5" fill="white" opacity="0.7"/><circle cx="10" cy="50" r="2" fill="white" opacity="0.6"/><circle cx="195" cy="45" r="2" fill="white" opacity="0.6"/><ellipse cx="100" cy="128" rx="90" ry="12" fill="white" opacity="0.7"/><text x="50" y="118" font-size="10" fill="#90caf9">夜雪压竹</text><text x="115" y="118" font-size="10" fill="#90caf9">枕冰天明</text></svg>`,
+
+  // 冬季·大雪 - 大雪（江雪）
+  heavy_snow: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#eceff1"/><ellipse cx="100" cy="20" rx="100" ry="20" fill="white"/><ellipse cx="40" cy="55" rx="30" ry="12" fill="white"/><ellipse cx="155" cy="50" rx="35" ry="14" fill="white"/><ellipse cx="100" cy="60" rx="50" ry="18" fill="white" opacity="0.8"/><rect x="0" y="85" width="200" height="55" fill="#b0bec5" opacity="0.4"/><ellipse cx="100" cy="108" rx="100" ry="22" fill="white" opacity="0.9"/><path d="M85 78 Q100 60 115 78" fill="#9e9e9e" opacity="0.5"/><text x="84" y="88" font-size="14">🛶</text><text x="84" y="74" font-size="12">🎣</text><text x="83" y="63" font-size="10">🧓</text><text x="40" y="130" font-size="10" fill="#546e7a">千山鸟飞绝</text><text x="120" y="130" font-size="10" fill="#546e7a">孤舟蓑笠翁</text></svg>`,
+
+  // 冬季·冬至 - 冬至（邯郸冬至夜思家）
+  winter_solstice: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#37474f"/><circle cx="160" cy="28" r="20" fill="#fff9c4" opacity="0.9"/><text x="148" y="35" font-size="16">🌕</text><rect x="45" y="50" width="65" height="65" rx="4" fill="#455a64"/><rect x="53" y="60" width="12" height="10" rx="2" fill="#fff9c4" opacity="0.4"/><rect x="70" y="60" width="12" height="10" rx="2" fill="#fff9c4" opacity="0.3"/><rect x="60" y="80" width="14" height="28" rx="2" fill="#4e342e"/><text x="130" y="80" font-size="20">🍵</text><text x="155" y="100" font-size="18">🥟</text><circle cx="20" cy="20" r="2" fill="white" opacity="0.7"/><circle cx="50" cy="12" r="1.5" fill="white"/><circle cx="100" cy="10" r="2" fill="white" opacity="0.8"/><text x="40" y="130" font-size="10" fill="#90a4ae">冬至思家</text><text x="120" y="130" font-size="10" fill="#90a4ae">汤圆团圆</text></svg>`,
+
+  // 冬季·小寒 - 冬雪思家（逢雪宿芙蓉山主人）
+  homesick_winter: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#263238"/><circle cx="165" cy="30" r="16" fill="#fff9c4" opacity="0.9"/><ellipse cx="30" cy="80" rx="25" ry="15" fill="#546e7a" opacity="0.5"/><ellipse cx="170" cy="75" rx="20" ry="12" fill="#546e7a" opacity="0.5"/><rect x="65" y="45" width="55" height="55" rx="3" fill="#37474f"/><rect x="72" y="55" width="10" height="10" rx="2" fill="#fff9c4" opacity="0.4"/><rect x="88" y="55" width="10" height="10" rx="2" fill="#fff9c4" opacity="0.3"/><rect x="77" y="73" width="12" height="20" rx="2" fill="#5d4037"/><circle cx="25" cy="22" r="2.5" fill="white" opacity="0.9"/><circle cx="55" cy="14" r="2" fill="white" opacity="0.8"/><circle cx="95" cy="18" r="2.5" fill="white" opacity="0.9"/><circle cx="130" cy="12" r="2" fill="white" opacity="0.7"/><circle cx="160" cy="16" r="2.5" fill="white" opacity="0.8"/><circle cx="185" cy="22" r="2" fill="white" opacity="0.7"/><ellipse cx="100" cy="128" rx="90" ry="12" fill="white" opacity="0.5"/><text x="45" y="118" font-size="10" fill="#90a4ae">风雪夜归人</text></svg>`,
+
+  // 冬季·小寒 - 小寒（小寒）
+  xiaohan: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="xhk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#e3f2fd"/><stop offset="100%" style="stop-color:#e8eaf6"/></linearGradient></defs><rect width="200" height="140" fill="url(#xhk)"/><ellipse cx="80" cy="25" rx="60" ry="22" fill="#90a4ae" opacity="0.6"/><ellipse cx="155" cy="20" rx="50" ry="20" fill="#78909c" opacity="0.6"/><path d="M50 55 L48 48 L46 55 L39 53 L44 58 L42 65 L49 61 L56 65 L54 58 L59 53 Z" fill="white" opacity="0.9"/><path d="M120 60 L118 53 L116 60 L109 58 L114 63 L112 70 L119 66 L126 70 L124 63 L129 58 Z" fill="white" opacity="0.9"/><path d="M170 48 L168 41 L166 48 L159 46 L164 51 L162 58 L169 54 L176 58 L174 51 L179 46 Z" fill="white" opacity="0.8"/><ellipse cx="100" cy="118" rx="90" ry="20" fill="white" opacity="0.7"/><text x="55" y="128" font-size="10" fill="#455a64">小寒严冬</text><text x="120" y="128" font-size="10" fill="#455a64">北风凛冽</text></svg>`,
+
+  // 冬季·大寒 - 梅花（卜算子·咏梅）
+  plum_blossom: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#eceff1"/><rect x="93" y="30" width="10" height="90" fill="#5d4037" transform="rotate(-10 98 75)"/><path d="M90 70 Q70 55 50 58" stroke="#5d4037" stroke-width="6" fill="none"/><path d="M90 82 Q72 90 55 85" stroke="#5d4037" stroke-width="5" fill="none"/><path d="M103 65 Q125 52 145 55" stroke="#5d4037" stroke-width="5" fill="none"/><circle cx="52" cy="57" r="7" fill="#e91e63"/><circle cx="45" cy="52" r="6" fill="#f06292"/><circle cx="58" cy="50" r="7" fill="#e91e63" opacity="0.8"/><circle cx="50" cy="64" r="5" fill="#f48fb1"/><circle cx="57" cy="85" r="6" fill="#e91e63"/><circle cx="50" cy="80" r="5" fill="#f06292"/><circle cx="63" cy="80" r="6" fill="#e91e63" opacity="0.8"/><circle cx="142" cy="55" r="7" fill="#e91e63"/><circle cx="135" cy="50" r="6" fill="#f06292"/><circle cx="148" cy="50" r="7" fill="#e91e63" opacity="0.8"/><circle cx="140" cy="62" r="5" fill="#f48fb1"/><text x="50" y="128" font-size="10" fill="#880e4f">梅花香自苦寒来</text></svg>`,
+
+  // 冬季·大寒 - 大寒卖炭翁（卖炭翁）
+  charcoal_seller: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="csk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#eceff1"/><stop offset="100%" style="stop-color:#cfd8dc"/></linearGradient></defs><rect width="200" height="140" fill="url(#csk)"/><circle cx="20" cy="25" r="16" fill="#ffd54f" opacity="0.7"/><ellipse cx="100" cy="118" rx="95" ry="22" fill="white" opacity="0.8"/><text x="40" y="80" font-size="24">🧓</text><path d="M55 90 Q70 80 90 88 Q100 90 115 85 Q130 80 145 88" stroke="#5d4037" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="115" cy="95" rx="30" ry="18" fill="#212121"/><ellipse cx="115" cy="93" rx="28" ry="16" fill="#37474f"/><text x="100" y="95" font-size="12">🪵</text><text x="30" y="120" font-size="10" fill="#546e7a">心忧炭贱</text><text x="120" y="120" font-size="10" fill="#546e7a">愿天更寒</text></svg>`,
+
+  // 冬季·大寒 - 大寒（大寒）
+  great_cold: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#1a237e"/><circle cx="100" cy="25" r="18" fill="#fff9c4" opacity="0.6"/><text x="88" y="32" font-size="14">❄️</text><path d="M100 10 L100 40" stroke="#90caf9" stroke-width="2"/><path d="M86 17 L114 33" stroke="#90caf9" stroke-width="2"/><path d="M86 33 L114 17" stroke="#90caf9" stroke-width="2"/><ellipse cx="100" cy="115" rx="95" ry="25" fill="white" opacity="0.6"/><path d="M40 55 L38 48 L36 55 L29 53 L34 58 L32 65 L39 61 L46 65 L44 58 L49 53 Z" fill="#90caf9" opacity="0.9"/><path d="M100 55 L98 48 L96 55 L89 53 L94 58 L92 65 L99 61 L106 65 L104 58 L109 53 Z" fill="#90caf9" opacity="0.9"/><path d="M160 55 L158 48 L156 55 L149 53 L154 58 L152 65 L159 61 L166 65 L164 58 L169 53 Z" fill="#90caf9" opacity="0.9"/><text x="50" y="128" font-size="10" fill="#90caf9">大寒时节</text><text x="120" y="128" font-size="10" fill="#90caf9">寒冬凛冽</text></svg>`,
+
+  // 寒食节 - 寒食（寒食）
+  hanshi: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hsk2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#fce4ec"/><stop offset="100%" style="stop-color:#f8bbd0"/></linearGradient></defs><rect width="200" height="140" fill="url(#hsk2)"/><rect x="0" y="95" width="200" height="45" fill="#c8e6c9"/><ellipse cx="30" cy="95" rx="25" ry="12" fill="#a5d6a7"/><ellipse cx="170" cy="95" rx="28" ry="14" fill="#81c784"/><ellipse cx="100" cy="92" rx="40" ry="18" fill="#66bb6a"/><rect x="25" y="78" width="8" height="17" fill="#5d4037"/><rect x="93" y="74" width="7" height="18" fill="#5d4037"/><rect x="162" y="80" width="8" height="15" fill="#5d4037"/><text x="55" y="60" font-size="18">🌸</text><text x="120" y="55" font-size="18">🌸</text><text x="40" y="45" font-size="14">🌸</text><text x="155" y="48" font-size="14">🌸</text><text x="55" y="128" font-size="10" fill="#2e7d32">春城无处不飞花</text></svg>`
+};
+
+const SEASONAL_EMOJIS = ["🌸", "🌺", "🌻", "🍁", "❄️", "🌈", "⭐", "🦋", "🌙", "☀️", "🌊", "🌿"];
+
+// ============ STATE ============
+let state = {
+  completed: JSON.parse(localStorage.getItem('poetry_completed') || '{}'),
+  score: parseInt(localStorage.getItem('poetry_score') || '0'),
+  correct: parseInt(localStorage.getItem('poetry_correct') || '0'),
+  currentPoem: null,
+  currentQuestion: 0,
+  questionsResult: [],
+  currentTab: "节气-春"
+};
+
+function saveState() {
+  localStorage.setItem('poetry_completed', JSON.stringify(state.completed));
+  localStorage.setItem('poetry_score', state.score);
+  localStorage.setItem('poetry_correct', state.correct);
+}
+
+// ============ TABS CONFIG ============
+const TABS = [
+  { id: "节气-春", label: "🌸 春季节气", filter: p => p.category === "节气" && p.subcategory.startsWith("春季") },
+  { id: "节气-夏", label: "☀️ 夏季节气", filter: p => p.category === "节气" && p.subcategory.startsWith("夏季") },
+  { id: "节气-秋", label: "🍁 秋季节气", filter: p => p.category === "节气" && p.subcategory.startsWith("秋季") },
+  { id: "节气-冬", label: "❄️ 冬季节气", filter: p => p.category === "节气" && p.subcategory.startsWith("冬季") },
+  { id: "节日", label: "🎊 传统节日", filter: p => p.category === "节日" },
+  { id: "全部", label: "📚 全部诗词", filter: () => true },
+];
+
+// ============ SVG THEME HELPERS ============
+function getSVGForPoem(poem) {
+  const theme = poem.svgTheme;
+  if (SVG_THEMES[theme]) return SVG_THEMES[theme];
+  // Fallback based on subcategory
+  const sub = poem.subcategory;
+  if (sub.includes("春")) return SVG_THEMES['spring'];
+  if (sub.includes("夏")) return SVG_THEMES['lotus'];
+  if (sub.includes("秋")) return SVG_THEMES['mountain_autumn'];
+  if (sub.includes("冬")) return SVG_THEMES['snow_fishing'];
+  if (sub.includes("春节")) return SVG_THEMES['spring_festival'];
+  if (sub.includes("元宵")) return SVG_THEMES['lantern_festival'];
+  if (sub.includes("端午")) return SVG_THEMES['dragon_boat'];
+  if (sub.includes("七夕")) return SVG_THEMES['qixi'];
+  if (sub.includes("中秋")) return SVG_THEMES['moon_poem'];
+  if (sub.includes("重阳")) return SVG_THEMES['chrysanthemum'];
+  return SVG_THEMES['spring'];
+}
+
+function getPoemColor(poem) {
+  return SUBCATEGORY_COLORS[poem.subcategory] || "#666";
+}
+
+function getFirstLine(content) {
+  return content.split('\n').slice(0, 2).join(' ');
+}
+
+// ============ RENDER FUNCTIONS ============
+function renderBg() {
+  const bg = document.getElementById('bgAnim');
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement('div');
+    el.className = 'floating-emoji';
+    el.textContent = SEASONAL_EMOJIS[Math.floor(Math.random() * SEASONAL_EMOJIS.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (8 + Math.random() * 15) + 's';
+    el.style.animationDelay = (-Math.random() * 15) + 's';
+    el.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+    bg.appendChild(el);
+  }
+}
+
+function renderTabs() {
+  const container = document.getElementById('navTabs');
+  container.innerHTML = TABS.map(t => `
+    <button class="nav-tab ${t.id === state.currentTab ? 'active' : ''}" 
+      onclick="switchTab('${t.id}')">${t.label}</button>
+  `).join('');
+}
+
+function switchTab(tabId) {
+  state.currentTab = tabId;
+  renderTabs();
+  renderContent();
+}
+
+function renderContent() {
+  const tab = TABS.find(t => t.id === state.currentTab);
+  const poems = ALL_POEMS.filter(tab.filter);
+  
+  // Group by subcategory
+  const groups = {};
+  poems.forEach(p => {
+    if (!groups[p.subcategory]) groups[p.subcategory] = [];
+    groups[p.subcategory].push(p);
+  });
+  
+  let html = '';
+  Object.entries(groups).forEach(([sub, ps]) => {
+    html += `<div class="category-header">${sub}</div>`;
+    html += `<div class="poem-grid">`;
+    ps.forEach(p => {
+      const color = getPoemColor(p);
+      const done = state.completed[p.id];
+      html += `
+        <div class="poem-card ${done ? 'completed' : ''}" onclick="openPoem(${p.id})">
+          <div class="poem-card-image-placeholder" style="background:${p.bgColor}">
+            <div class="svg-illustration">${getSVGForPoem(p)}</div>
+          </div>
+          <div class="poem-card-body">
+            <span class="poem-card-subcategory" style="background:${color}">${p.subcategory}</span>
+            <div class="poem-card-title">《${p.title}》</div>
+            <div class="poem-card-author">${p.dynasty}·${p.author}</div>
+            <div class="poem-card-preview">${getFirstLine(p.content)}</div>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  
+  document.getElementById('contentArea').innerHTML = html;
+}
+
+function updateStats() {
+  const completedCount = Object.keys(state.completed).length;
+  document.getElementById('totalProgress').style.width = (completedCount / ALL_POEMS.length * 100) + '%';
+  document.getElementById('progressText').textContent = `已掌握 ${completedCount} / ${ALL_POEMS.length} 首`;
+  document.getElementById('totalScore').textContent = state.score;
+  document.getElementById('correctCount').textContent = state.correct;
+  document.getElementById('completedCount').textContent = completedCount;
+}
+
+// ============ POEM MODAL ============
+let currentInfoTab = 'author';
+
+function openPoem(id) {
+  const poem = ALL_POEMS.find(p => p.id === id);
+  if (!poem) return;
+  state.currentPoem = poem;
+  state.currentQuestion = 0;
+  state.questionsResult = [];
+  currentInfoTab = 'author';
+  
+  renderModal(poem);
+  document.getElementById('poemModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('poemModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function renderModal(poem) {
+  const color = getPoemColor(poem);
+  const svg = getSVGForPoem(poem);
+  
+  const html = `
+    <div class="modal-image-placeholder" style="background:${poem.bgColor}">
+      <div class="svg-illustration" style="width:100%;height:100%">${svg}</div>
+    </div>
+    <div class="modal-content">
+      <span class="modal-category-badge" style="background:${color}">${poem.subcategory}</span>
+      <div class="modal-title">《${poem.title}》</div>
+      <div class="modal-author">${poem.dynasty} · ${poem.author}</div>
+      
+      <div class="poem-text-box">
+        <div class="poem-text">${poem.content}</div>
+      </div>
+      
+      <div class="info-tabs">
+        <button class="info-tab-btn active" onclick="switchInfoTab('author', this)">✍️ 作者介绍</button>
+        <button class="info-tab-btn" onclick="switchInfoTab('background', this)">📖 创作背景</button>
+        <button class="info-tab-btn" onclick="switchInfoTab('translation', this)">💬 诗意翻译</button>
+      </div>
+      <div id="infoContent" class="info-section-content">${poem.authorInfo}</div>
+      
+      <div class="quiz-section">
+        <div class="quiz-header">🎯 答题挑战 <span style="font-size:0.8rem;font-weight:400;color:#888">（共3题）</span></div>
+        <div class="quiz-progress-dots" id="quizDots">
+          ${poem.questions.map((_, i) => `<div class="quiz-dot ${i === 0 ? 'current' : ''}" id="dot_${i}"></div>`).join('')}
+        </div>
+        <div id="quizArea"></div>
+      </div>
+      
+      <div id="poemCompleteBanner" style="display:none"></div>
+    </div>
+  `;
+  
+  document.getElementById('modalBody').innerHTML = html;
+  renderQuestion(0);
+}
+
+function switchInfoTab(tab, btn) {
+  currentInfoTab = tab;
+  document.querySelectorAll('.info-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const poem = state.currentPoem;
+  const content = { author: poem.authorInfo, background: poem.background, translation: poem.translation }[tab];
+  document.getElementById('infoContent').textContent = content;
+}
+
+function renderQuestion(idx) {
+  const poem = state.currentPoem;
+  const q = poem.questions[idx];
+  
+  const html = `
+    <div class="quiz-question">Q${idx+1}. ${q.q}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `
+        <button class="quiz-option" onclick="selectAnswer(${i})" id="opt_${i}">${opt}</button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="quiz-next-btn" id="quizNextBtn" onclick="nextQuestion()">
+      ${idx < poem.questions.length - 1 ? '下一题 →' : '🎉 完成！'}
+    </button>
+  `;
+  
+  document.getElementById('quizArea').innerHTML = html;
+}
+
+function selectAnswer(optIdx) {
+  const poem = state.currentPoem;
+  const q = poem.questions[state.currentQuestion];
+  const isCorrect = optIdx === q.answer;
+  
+  // Disable all options
+  document.querySelectorAll('.quiz-option').forEach(btn => btn.disabled = true);
+  
+  const selectedBtn = document.getElementById(`opt_${optIdx}`);
+  const correctBtn = document.getElementById(`opt_${q.answer}`);
+  const feedback = document.getElementById('quizFeedback');
+  const nextBtn = document.getElementById('quizNextBtn');
+  
+  if (isCorrect) {
+    selectedBtn.classList.add('correct');
+    feedback.textContent = `✅ 答对了！${q.explanation}`;
+    feedback.className = 'quiz-feedback show correct-fb';
+    state.questionsResult[state.currentQuestion] = true;
+    state.correct++;
+    state.score += 10;
+    updateDot(state.currentQuestion, 'correct');
+    saveState();
+    updateStats();
+    setTimeout(() => showCelebration(true), 300);
+  } else {
+    selectedBtn.classList.add('wrong');
+    correctBtn.classList.add('correct');
+    feedback.textContent = `❌ 答错了，正确答案是：${q.options[q.answer]}`;
+    feedback.className = 'quiz-feedback show wrong-fb';
+    state.questionsResult[state.currentQuestion] = false;
+    updateDot(state.currentQuestion, 'wrong');
+    setTimeout(() => showWrongOverlay(q), 400);
+  }
+  
+  nextBtn.classList.add('show');
+}
+
+function updateDot(idx, status) {
+  const dot = document.getElementById(`dot_${idx}`);
+  if (dot) {
+    dot.classList.remove('current');
+    dot.classList.add(status);
+  }
+}
+
+function nextQuestion() {
+  const poem = state.currentPoem;
+  const nextIdx = state.currentQuestion + 1;
+  
+  if (nextIdx < poem.questions.length) {
+    state.currentQuestion = nextIdx;
+    const dot = document.getElementById(`dot_${nextIdx}`);
+    if (dot) dot.classList.add('current');
+    renderQuestion(nextIdx);
+  } else {
+    // All questions done
+    completePoemChallenge();
+  }
+}
+
+function completePoemChallenge() {
+  const poem = state.currentPoem;
+  const correctCount = state.questionsResult.filter(Boolean).length;
+  
+  if (!state.completed[poem.id]) {
+    state.completed[poem.id] = true;
+    state.score += 20; // bonus for completing
+    saveState();
+    updateStats();
+    renderContent(); // refresh cards
+  }
+  
+  const banner = document.getElementById('poemCompleteBanner');
+  if (banner) {
+    banner.style.display = 'block';
+    banner.innerHTML = `
+      <div class="poem-complete-banner">
+        <h3>🏆 恭喜完成《${poem.title}》的学习！</h3>
+        <p>答对了 ${correctCount} / ${poem.questions.length} 道题 · 获得奖励分 +20</p>
+      </div>`;
+  }
+  
+  if (correctCount === poem.questions.length) {
+    setTimeout(() => showCelebration(false), 300);
+  }
+  
+  document.getElementById('quizArea').innerHTML = `
+    <div style="text-align:center;padding:20px;font-size:1.1rem;color:#666">
+      🎊 这首诗的所有题目已完成！答对了 <strong style="color:${state.questionsResult.every(Boolean)?'#2e7d32':'#e65100'}">${correctCount}/${poem.questions.length}</strong> 道题
+    </div>`;
+}
+
+// ============ CELEBRATION ============
+function showCelebration(mini) {
+  const overlay = document.getElementById('celebrationOverlay');
+  const emojis = document.getElementById('celebrationEmojis');
+  
+  const celebEmojis = mini 
+    ? ["🌟", "✨", "💫", "⭐"]
+    : ["🎉", "🎊", "🏆", "🌟", "✨", "💫", "🎈", "🥳", "🌸", "⭐"];
+  
+  emojis.innerHTML = '';
+  const count = mini ? 12 : 25;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.textContent = celebEmojis[Math.floor(Math.random() * celebEmojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+    el.style.animationDelay = Math.random() * 0.5 + 's';
+    emojis.appendChild(el);
+  }
+  
+  document.getElementById('celebEmoji').textContent = mini ? '⭐' : '🏆';
+  document.getElementById('celebTitle').textContent = mini ? '答对了！真棒！' : '全部完成！太厉害了！';
+  document.getElementById('celebDesc').textContent = mini ? '+10分！继续答题吧！' : '恭喜掌握这首诗！获得额外奖励！';
+  
+  overlay.classList.add('active');
+  setTimeout(() => overlay.classList.remove('active'), mini ? 1800 : 2500);
+}
+
+// ============ WRONG OVERLAY ============
+function showWrongOverlay(q) {
+  const overlay = document.getElementById('wrongOverlay');
+  document.getElementById('wrongAnswerText').innerHTML = `
+    <strong>正确答案是：</strong>${q.options[q.answer]}<br><br>
+    <strong>解释：</strong>${q.explanation}
+  `;
+  overlay.classList.add('active');
+}
+
+function closeWrongOverlay() {
+  document.getElementById('wrongOverlay').classList.remove('active');
+}
+
+// ============ CLICK OUTSIDE MODAL ============
+document.getElementById('poemModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ============ INIT ============
+function init() {
+  renderBg();
+  renderTabs();
+  renderContent();
+  updateStats();
+}
+
+init();
+</script>
+</body>
+</html>
